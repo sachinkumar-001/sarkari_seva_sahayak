@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarkari Seva Sahayak • सरकारी सेवा सहायक</title>
+
+  <!-- Flash-Free Day / Night Theme Boot Script (Runs before first paint) -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('sss_theme_mode');
+        var kioskPolicy = localStorage.getItem('sss_kiosk_theme_policy') || 'night';
+        var resolvedTheme = 'night';
+
+        if (savedTheme === 'day' || savedTheme === 'night') {
+          resolvedTheme = savedTheme;
+        } else if (kioskPolicy === 'auto') {
+          var nowUtcMs = Date.now() + new Date().getTimezoneOffset() * 60000;
+          var istDate = new Date(nowUtcMs + 5.5 * 3600000);
+          var istHour = istDate.getHours();
+          resolvedTheme = istHour >= 6 && istHour < 18 ? 'day' : 'night';
+        } else if (kioskPolicy === 'day') {
+          resolvedTheme = 'day';
+        }
+
+        document.documentElement.setAttribute('data-theme', resolvedTheme);
+        if (resolvedTheme === 'dark' || resolvedTheme === 'night') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'night');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp bilingual legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+            devanagari: ['Noto Sans Devanagari', 'Inter', 'sans-serif']
+          },
+          colors: {
+            civic: {
+              950: '#080E1A',
+              900: '#0F172A',
+              850: '#152036',
+              800: '#1E293B',
+              700: '#334155'
+            },
+            saffron: {
+              400: '#FFB366',
+              500: '#FF9933',
+              600: '#E67E17'
+            },
+            indiagreen: {
+              400: '#34D399',
+              500: '#138808',
+              600: '#0F6B06'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    /* ======================================================================= */
+    /* DAY / NIGHT MODE DESIGN TOKENS (Digital India Night & Sunlight Kiosk)   */
+    /* ======================================================================= */
+    :root,
+    [data-theme="night"] {
+      --bg-page: #0B1120;
+      --bg-header: rgba(11, 17, 32, 0.90);
+      --bg-card: rgba(15, 23, 42, 0.84);
+      --bg-card-end: rgba(8, 14, 26, 0.94);
+      --bg-subcard: rgba(30, 41, 59, 0.75);
+      --bg-subcard-hover: rgba(30, 41, 59, 0.95);
+      --bg-stage: rgba(8, 14, 26, 0.78);
+      --bg-input: rgba(15, 23, 42, 0.95);
+      --bg-footer: rgba(11, 17, 32, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(71, 85, 105, 0.75);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-saffron: #FF9933;
+      --accent-saffron-soft: rgba(255, 153, 51, 0.16);
+      --accent-green: #22C55E;
+      --accent-green-soft: rgba(34, 197, 94, 0.15);
+      --accent-blue: #60A5FA;
+      --shadow-panel: 0 20px 50px -15px rgba(2, 6, 23, 0.85);
+      --orb-label-color: #FFFFFF;
+      --orb-label-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+      --user-bubble-bg: linear-gradient(135deg, rgba(255, 153, 51, 0.25), rgba(245, 158, 11, 0.15));
+      --user-bubble-border: rgba(255, 153, 51, 0.42);
+      --ai-bubble-bg: rgba(15, 23, 42, 0.95);
+      --ai-bubble-border: rgba(71, 85, 105, 0.65);
+    }
+
+    [data-theme="day"] {
+      --bg-page: #F4F7FB;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card-end: rgba(248, 250, 252, 0.98);
+      --bg-subcard: #EEF2F6;
+      --bg-subcard-hover: #E2E8F0;
+      --bg-stage: rgba(238, 242, 246, 0.92);
+      --bg-input: #FFFFFF;
+      --bg-footer: rgba(255, 255, 255, 0.95);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.55);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --accent-saffron: #D96B00;
+      --accent-saffron-soft: rgba(217, 107, 0, 0.12);
+      --accent-green: #138808;
+      --accent-green-soft: rgba(19, 136, 8, 0.12);
+      --accent-blue: #1D4ED8;
+      --shadow-panel: 0 18px 42px -14px rgba(15, 23, 42, 0.11);
+      --orb-label-color: #0F172A;
+      --orb-label-shadow: 0 1px 12px rgba(255, 255, 255, 0.95);
+      --user-bubble-bg: linear-gradient(135deg, rgba(255, 153, 51, 0.22), rgba(251, 191, 36, 0.18));
+      --user-bubble-border: rgba(217, 107, 0, 0.45);
+      --ai-bubble-bg: #FFFFFF;
+      --ai-bubble-border: rgba(148, 163, 184, 0.48);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    header,
+    footer,
+    .glass-panel,
+    .service-chip,
+    .theme-control-pill,
+    .theme-stage,
+    .theme-input-box,
+    .user-bubble-card,
+    .ai-bubble-card,
+    .msg-action-btn,
+    select,
+    textarea,
+    input {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .app-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+
+    .app-footer {
+      background-color: var(--bg-footer);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .theme-control-pill {
+      background-color: var(--bg-subcard);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .theme-stage {
+      background-color: var(--bg-stage);
+      border-color: var(--border-subtle);
+    }
+
+    .theme-input-box {
+      background-color: var(--bg-input);
+      border-color: var(--border-strong);
+    }
+
+    .user-bubble-card {
+      background: var(--user-bubble-bg);
+      border-color: var(--user-bubble-border);
+      color: var(--text-primary);
+    }
+
+    .ai-bubble-card {
+      background-color: var(--ai-bubble-bg);
+      border-color: var(--ai-bubble-border);
+      color: var(--text-primary);
+    }
+
+    .msg-action-btn {
+      background-color: var(--bg-subcard);
+      border-color: var(--border-strong);
+    }
+
+    /* Digital India Tricolor Accent Top Border */
+    .tricolor-bar {
+      background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.33%, #F8FAFC 33.33%, #F8FAFC 66.66%, #138808 66.66%, #138808 100%);
+    }
+
+    /* Subtle Glassmorphic Civic Surface */
+    .glass-panel {
+      background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-end) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-panel);
+    }
+
+    /* High-Contrast Sunlight Kiosk Day Mode Overrides */
+    [data-theme="day"] .text-white {
+      color: #0F172A !important;
+    }
+    [data-theme="day"] .text-slate-100 {
+      color: #0F172A !important;
+    }
+    [data-theme="day"] .text-slate-200 {
+      color: #1E293B !important;
+    }
+    [data-theme="day"] .text-slate-300 {
+      color: #334155 !important;
+    }
+    [data-theme="day"] .text-slate-400 {
+      color: #475569 !important;
+    }
+    [data-theme="day"] .text-slate-500 {
+      color: #64748B !important;
+    }
+    [data-theme="day"] .text-saffron-400,
+    [data-theme="day"] .text-saffron-300,
+    [data-theme="day"] .text-saffron-200 {
+      color: #C25900 !important;
+    }
+    [data-theme="day"] .text-emerald-300,
+    [data-theme="day"] .text-emerald-400 {
+      color: #15803D !important;
+    }
+    [data-theme="day"] .text-sky-300,
+    [data-theme="day"] .text-sky-400 {
+      color: #0369A1 !important;
+    }
+    [data-theme="day"] .text-amber-300,
+    [data-theme="day"] .text-amber-200 {
+      color: #B45309 !important;
+    }
+    [data-theme="day"] .text-indigo-300 {
+      color: #4338CA !important;
+    }
+    [data-theme="day"] .text-purple-300 {
+      color: #6D28D9 !important;
+    }
+    [data-theme="day"] .text-teal-300 {
+      color: #0F766E !important;
+    }
+    [data-theme="day"] .text-rose-300 {
+      color: #BE123C !important;
+    }
+    [data-theme="day"] .bg-civic-950,
+    [data-theme="day"] .bg-civic-950\/90,
+    [data-theme="day"] .bg-civic-950\/80,
+    [data-theme="day"] .bg-civic-950\/75 {
+      background-color: #EEF2F6 !important;
+    }
+    [data-theme="day"] .bg-civic-900,
+    [data-theme="day"] .bg-civic-900\/95,
+    [data-theme="day"] .bg-civic-900\/90,
+    [data-theme="day"] .bg-civic-900\/75 {
+      background-color: #FFFFFF !important;
+    }
+    [data-theme="day"] .bg-civic-850,
+    [data-theme="day"] .bg-civic-800 {
+      background-color: #E2E8F0 !important;
+    }
+    [data-theme="day"] .service-chip {
+      background-color: #FFFFFF !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="day"] .service-chip:hover {
+      background-color: #FFFBF5 !important;
+      border-color: rgba(217, 107, 0, 0.65) !important;
+    }
+    [data-theme="day"] .border-slate-800,
+    [data-theme="day"] .border-slate-800\/80,
+    [data-theme="day"] .border-slate-800\/90,
+    [data-theme="day"] .border-slate-700,
+    [data-theme="day"] .border-slate-700\/80 {
+      border-color: rgba(148, 163, 184, 0.42) !important;
+    }
+    [data-theme="day"] select option {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+    }
+    [data-theme="day"] #primaryMicBtn,
+    [data-theme="day"] #sendBtn.bg-gradient-to-r {
+      color: #0F172A !important;
+    }
+
+    /* Active Voice-Typing Glow on Chatbox */
+    .chatbox-listening-active {
+      border-color: rgba(255, 153, 51, 0.85) !important;
+      box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.22), 0 8px 24px -6px rgba(255, 153, 51, 0.25);
+    }
+
+    /* Gentle Visual Pulse when Send is clicked with empty input */
+    @keyframes emptyInputPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0.45); border-color: rgba(255, 153, 51, 0.85); }
+      70% { box-shadow: 0 0 0 6px rgba(255, 153, 51, 0); border-color: rgba(255, 153, 51, 0.55); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0); }
+    }
+    .chatbox-empty-pulse {
+      animation: emptyInputPulse 0.55s ease-out;
+    }
+
+    /* Custom Scrollbar for Transcript & Textarea */
+    .transcript-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .transcript-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 9999px;
+    }
+    [data-theme="day"] .transcript-scroll::-webkit-scrollbar-track {
+      background: rgba(226, 232, 240, 0.75);
+    }
+    .transcript-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .transcript-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 153, 51, 0.65);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-saffron-500 selection:text-civic-950">
+  <!-- Digital India Tricolor Strip -->
+  <div class="h-1 w-full tricolor-bar shrink-0"></div>
+
+  <!-- Citizen-First Header Bar -->
+  <header class="app-header sticky top-0 z-30 backdrop-blur-md border-b">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity & Discreet 5-Click Emblem -->
+      <button
+        id="brandEmblemBtn"
+        type="button"
+        class="flex items-center gap-2.5 text-left group focus:outline-none cursor-pointer"
+        title="Sarkari Seva Sahayak • सरकारी सेवा सहायक"
+      >
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-saffron-500 via-white to-indiagreen-500 p-[2px] shadow-md shrink-0 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-[14px] bg-civic-950 flex items-center justify-center">
+            <!-- Ashoka Chakra Inspired Emblem -->
+            <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="2.2" />
+              <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72M18.36 5.64L5.64 18.36" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight tracking-tight">
+            Sarkari Seva Sahayak
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-saffron-400 leading-tight">
+            सरकारी सेवा सहायक • नागरिक मार्गदर्शन
+          </p>
+        </div>
+      </button>
+
+      <!-- Citizen Controls: Seva Ready Status + Day/Night Toggle + Language + Voice Output & Speed -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Reassuring Status Pill -->
+        <div
+          id="statusBadge"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/35 transition-all"
+        >
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="statusText">Seva Ready • सेवा तैयार</span>
+        </div>
+
+        <!-- Bilingual Day / Night Mode Toggle Pill -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-pressed="false"
+          class="theme-control-pill px-3 py-1.5 rounded-xl text-xs font-semibold border hover:border-saffron-500/60 transition-all flex items-center gap-1.5 cursor-pointer active:scale-[0.97]"
+          title="Switch between Day & Night Mode / दिन और रात मोड बदलें"
+        >
+          <!-- Crisp Sun SVG (Shown in Day Mode) -->
+          <svg
+            id="themeSunIcon"
+            class="w-3.5 h-3.5 hidden text-amber-600 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Crisp Moon SVG (Shown in Night Mode) -->
+          <svg
+            id="themeMoonIcon"
+            class="w-3.5 h-3.5 text-saffron-400 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span id="themeToggleLabel">Night • रात</span>
+        </button>
+
+        <!-- Language Preference Selector -->
+        <div class="theme-control-pill flex items-center border rounded-xl px-2.5 py-1.5">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-saffron-400 mr-1.5 shrink-0"></i>
+          <label for="languageSelect" class="sr-only">Language Preference</label>
+          <select
+            id="languageSelect"
+            class="bg-transparent text-xs font-medium text-slate-100 focus:outline-none cursor-pointer"
+            title="Select preferred language"
+          >
+            <option value="auto" class="bg-civic-900 text-slate-100">Auto (हिन्दी / Eng)</option>
+            <option value="hi" class="bg-civic-900 text-slate-100">हिन्दी (Hindi)</option>
+            <option value="en" class="bg-civic-900 text-slate-100">English</option>
+          </select>
+        </div>
+
+        <!-- Voice Audio On/Off + Speed Control -->
+        <div class="theme-control-pill flex items-center border rounded-xl p-1 gap-1">
+          <button
+            id="voiceToggleBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer"
+            title="Toggle spoken voice replies"
+          >
+            <i id="voiceToggleIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span id="voiceToggleText">Voice On</span>
+          </button>
+
+          <label for="speechRateSelect" class="sr-only">Voice Speed</label>
+          <select
+            id="speechRateSelect"
+            class="bg-transparent text-xs font-medium text-slate-300 px-1.5 py-1 focus:outline-none cursor-pointer"
+            title="Voice reading speed"
+          >
+            <option value="0.9" class="bg-civic-900 text-slate-100">0.9x</option>
+            <option value="1.0" selected class="bg-civic-900 text-slate-100">1.0x</option>
+            <option value="1.15" class="bg-civic-900 text-slate-100">1.15x</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Left Column: Tricolor Acoustic Visualizer + Primary Voice Controls + 8 Quick Service Cards (7 cols) -->
+    <section class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-5">
+
+      <!-- Polite Citizen Microphone Notice (Hidden by default; shown only if mic permission denied/unavailable) -->
+      <div
+        id="micNoticeBanner"
+        class="hidden items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"
+      >
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="info" class="w-4 h-4 text-saffron-400 shrink-0"></i>
+          <span id="micNoticeText">
+            माइक्रोफ़ोन की अनुमति उपलब्ध नहीं है। कृपया नीचे चैटबॉक्स में अपना प्रश्न लिखें या किसी सेवा कार्ड पर टैप करें।
+          </span>
+        </div>
+        <button
+          id="dismissMicNoticeBtn"
+          type="button"
+          class="p-1 rounded-lg hover:bg-amber-500/20 text-amber-200 cursor-pointer shrink-0"
+          aria-label="Dismiss notice"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 60fps Low-CPU Tricolor Acoustic Orb Stage -->
+      <div class="theme-stage relative flex flex-col items-center justify-center rounded-2xl border py-5 px-4 overflow-hidden">
+        <!-- Subtle Ambient Tricolor Glow -->
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,153,51,0.12),rgba(19,136,8,0.08)_45%,transparent_72%)]"></div>
+
+        <!-- Responsive Canvas Container -->
+        <div id="visualizerWrapper" class="relative w-full max-w-[300px] h-[210px] sm:h-[230px] flex items-center justify-center">
+          <canvas id="tricolorOrbCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Center Bilingual Prompt Overlay inside Orb -->
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+            <span
+              id="orbCenterLabel"
+              class="text-sm sm:text-base font-bold transition-colors"
+              style="color: var(--orb-label-color); text-shadow: var(--orb-label-shadow);"
+            >
+              बोलकर पूछें
+            </span>
+          </div>
+        </div>
+
+        <p
+          id="orbSubLabel"
+          class="mt-1 text-xs sm:text-sm text-slate-300 text-center max-w-md font-medium"
+        >
+          Tap Mic to Speak in Hindi or English / बोलकर पूछें
+        </p>
+
+        <!-- Tactile Primary Voice Controls -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="primaryMicBtn"
+            type="button"
+            class="px-6 sm:px-7 py-3.5 rounded-2xl font-semibold text-sm text-civic-950 bg-gradient-to-r from-saffron-500 via-amber-400 to-emerald-400 hover:brightness-110 shadow-lg shadow-saffron-500/20 transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
+          >
+            <i id="primaryMicIcon" data-lucide="mic" class="w-4 h-4"></i>
+            <span id="primaryMicText">Start Speaking / बोलना शुरू करें</span>
+          </button>
+
+          <button
+            id="stopSpeakingBtn"
+            type="button"
+            disabled
+            class="px-4 py-3.5 rounded-2xl font-semibold text-xs sm:text-sm bg-civic-850 hover:bg-rose-500/20 text-slate-200 hover:text-rose-200 border border-slate-700/80 disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-2 cursor-pointer active:scale-[0.98]"
+          >
+            <i data-lucide="square" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span>Stop / रोकें</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Citizen Service Cards (8 Built-in + Any Operator-Published Local Schemes) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-saffron-400"></i>
+            <span>प्रमुख नागरिक सेवाएँ • Quick Citizen Services (Nov 2026 Updated)</span>
+          </h2>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">Tap any card for instant checklist</span>
+        </div>
+
+        <div id="serviceCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- Card 1: PM-Kisan Yojana -->
+          <button
+            type="button"
+            data-query="PM-Kisan Yojana 24th and 25th installment status, Farmer ID, and e-KYC documents"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="sprout" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">₹6,000/yr</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">PM-Kisan Yojana</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">पीएम-किसान • 24वीं/25वीं किस्त</p>
+          </button>
+
+          <!-- Card 2: Ayushman & Vay Vandana (70+) -->
+          <button
+            type="button"
+            data-query="Ayushman Bharat PM-JAY and Ayushman Vay Vandana Card for 70+ senior citizens eligibility and documents"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-saffron-500/15 text-saffron-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-saffron-300 bg-saffron-500/10 px-1.5 py-0.5 rounded-md">₹5 Lakh + 70+</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">Ayushman &amp; 70+ Card</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">आयुष्मान व वय वंदना कार्ड</p>
+          </button>
+
+          <!-- Card 3: Income / Caste / Domicile Certificate -->
+          <button
+            type="button"
+            data-query="Income, Caste, and Domicile Certificate e-District documents and online process"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-sky-500/15 text-sky-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="file-badge" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded-md">e-District</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">Income / Caste / Domicile</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">आय, जाति व निवास प्रमाण पत्र</p>
+          </button>
+
+          <!-- Card 4: Aadhaar & PAN Services -->
+          <button
+            type="button"
+            data-query="Aadhaar free document update deadline June 2027, email update, and PAN Aadhaar linking"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-amber-500/15 text-amber-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="fingerprint" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded-md">Free Online</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">Aadhaar &amp; PAN Services</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">आधार अपडेट व पैन लिंकिंग</p>
+          </button>
+
+          <!-- Card 5: PM Awas Yojana 2.0 -->
+          <button
+            type="button"
+            data-query="PM Awas Yojana 2.0 Urban and Gramin housing subsidy eligibility and required documents"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-indigo-500/15 text-indigo-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="home" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded-md">PMAY 2.0</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">PM Awas Yojana 2.0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">पीएम आवास योजना शहरी/ग्रामीण</p>
+          </button>
+
+          <!-- Card 6: UP Family ID & Helpline 1076 -->
+          <button
+            type="button"
+            data-query="UP Family ID Ek Parivar Ek Pehchan 12 digit registration and UP CM Helpline 1076"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-purple-500/15 text-purple-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded-md">12-Digit ID</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">UP Family ID &amp; 1076</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">फैमिली आईडी व हेल्पलाइन 1076</p>
+          </button>
+
+          <!-- Card 7: Ration Card & e-Shram -->
+          <button
+            type="button"
+            data-query="Ration Card ONORC e-KYC and e-Shram UAN card registration documents"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-teal-500/15 text-teal-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-teal-300 bg-teal-500/10 px-1.5 py-0.5 rounded-md">ONORC</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">Ration Card &amp; e-Shram</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">राशन कार्ड e-KYC व ई-श्रम</p>
+          </button>
+
+          <!-- Card 8: Old Age / Widow Pension -->
+          <button
+            type="button"
+            data-query="Old Age Pension, Widow Pension SSPY, and Jeevan Pramaan digital life certificate"
+            class="service-chip group text-left p-3 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-slate-800 hover:border-saffron-500/50 transition-all cursor-pointer active:scale-[0.98]"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="p-1.5 rounded-xl bg-rose-500/15 text-rose-400 group-hover:scale-105 transition-transform">
+                <i data-lucide="hand-heart" class="w-4 h-4"></i>
+              </span>
+              <span class="text-[10px] font-semibold text-rose-300 bg-rose-500/10 px-1.5 py-0.5 rounded-md">SSPY / NSAP</span>
+            </div>
+            <p class="text-xs font-semibold text-white leading-snug">Old Age / Widow Pension</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">वृद्धावस्था, विधवा पेंशन व जीवन प्रमाण</p>
+          </button>
+        </div>
+
+        <!-- Container for Operator-Published Local/State Schemes -->
+        <div id="customServiceCardsGrid" class="hidden grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Citizen Transcript & Checklist Panel + Live Dictation Chatbox (5 cols) -->
+    <aside class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col h-[580px] lg:h-auto lg:min-h-[690px]">
+
+      <!-- Transcript Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-800/80 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-white">दस्तावेज़ व प्रक्रिया सूची • Checklist</h2>
+            <p class="text-[11px] text-slate-400">आप / Citizen • Sarkari Seva Sahayak</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            id="copyAllBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-civic-850 hover:bg-civic-800 text-slate-200 border border-slate-700/80 transition flex items-center gap-1 cursor-pointer"
+            title="Copy entire checklist"
+          >
+            <i id="copyAllIcon" data-lucide="copy" class="w-3.5 h-3.5 text-saffron-400"></i>
+            <span id="copyAllText">Copy All</span>
+          </button>
+
+          <button
+            id="clearTranscriptBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-civic-850 hover:bg-rose-500/15 text-slate-400 hover:text-rose-300 border border-slate-700/80 transition flex items-center gap-1 cursor-pointer"
+            title="Clear conversation"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Conversation & Checklist Transcript -->
+      <div id="transcriptContainer" class="flex-1 overflow-y-auto transcript-scroll py-4 space-y-3.5 pr-1">
+        <div id="transcriptEmptyState" class="h-full flex flex-col items-center justify-center text-center px-5 py-8 text-slate-400">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-saffron-500/20 to-emerald-500/20 border border-saffron-500/30 flex items-center justify-center mb-3">
+            <i data-lucide="message-square-text" class="w-6 h-6 text-saffron-400"></i>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-200">
+            आपका प्रश्न और दस्तावेज़ सूची यहाँ दिखेगी
+          </p>
+          <p class="text-[11px] text-slate-400 mt-1.5 max-w-xs leading-relaxed">
+            बोलने के लिए माइक दबाएँ, किसी सेवा कार्ड पर टैप करें, या नीचे हिंदी / English में लिखकर भेजें।
+          </p>
+        </div>
+      </div>
+
+      <!-- Hindi/English Auto-Expanding Chatbox with Inline Mic, Live Dictation & 2.4s Auto-Send Progress -->
+      <form id="chatForm" class="pt-3 border-t border-slate-800/80 flex flex-col gap-2 shrink-0">
+
+        <!-- Live Dictation Status Banner with Visual 2.4s Auto-Send Progress Indicator -->
+        <div
+          id="chatboxListeningBanner"
+          class="hidden flex-col gap-1.5 px-3 py-2 rounded-xl bg-saffron-500/15 border border-saffron-500/40 text-[11px] text-saffron-200"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-saffron-400 animate-ping shrink-0"></span>
+              <span class="truncate font-medium">Listening... बोलें, वाक्य अपने आप बॉक्स में लिखा जा रहा है</span>
+            </div>
+            <button
+              id="editDictatedTextBtn"
+              type="button"
+              class="px-2.5 py-0.5 rounded-lg bg-civic-900/95 hover:bg-civic-800 text-slate-100 border border-slate-700 text-[10px] font-semibold shrink-0 cursor-pointer transition"
+              title="Pause voice typing and edit text manually"
+            >
+              Edit / सुधारें
+            </button>
+          </div>
+          <!-- Smooth 2.4s Sentence-End Silence Auto-Send Countdown Bar -->
+          <div class="w-full h-1 rounded-full bg-civic-950/80 overflow-hidden">
+            <div
+              id="autoSendProgressBar"
+              class="h-full w-full bg-gradient-to-r from-saffron-400 to-emerald-400 rounded-full origin-left"
+              style="transform: scaleX(1);"
+            ></div>
+          </div>
+        </div>
+
+        <div
+          id="chatboxInputWrapper"
+          class="theme-input-box flex items-end gap-2 rounded-2xl p-1.5 border focus-within:border-saffron-500/70 transition-all"
+        >
+          <!-- Inline Chatbox Mic Button -->
+          <button
+            id="inlineMicBtn"
+            type="button"
+            class="p-2.5 rounded-xl bg-civic-850 hover:bg-civic-800 text-saffron-400 border border-slate-700/80 transition cursor-pointer shrink-0 active:scale-[0.97]"
+            aria-label="Voice typing in chatbox"
+            title="Start or send voice dictation"
+          >
+            <i id="inlineMicIcon" data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Auto-Expanding Multi-Line Chatbox -->
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Ask in Hindi or English... / बोलें या हिंदी/English में लिखें..."
+            autocomplete="off"
+            class="flex-1 bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-500 px-1.5 py-2 resize-none max-h-28 overflow-y-auto transcript-scroll focus:outline-none leading-relaxed"
+          ></textarea>
+
+          <!-- Always-Clickable Send / भेजें Button (Never disabled by JS) -->
+          <button
+            id="sendBtn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-civic-800 hover:bg-civic-700 text-slate-300 border border-slate-700/80 font-semibold text-xs transition shadow-sm cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-[0.97]"
+            aria-label="Send question"
+            title="Send question / भेजें"
+          >
+            <span class="hidden sm:inline">Send / भेजें</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Citizen Footer with Discreet Operator Trigger -->
+  <footer class="app-footer border-t py-3 px-4 sm:px-6 text-[11px]">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <p>
+        नागरिक सुविधा हेतु आधिकारिक पोर्टल मार्गदर्शन • Always verify final deadlines on official <span class="text-slate-300 font-medium">.gov.in</span> portals.
+      </p>
+      <div class="flex items-center gap-3">
+        <span id="turnCounter" class="text-slate-500">0 queries</span>
+        <button
+          id="openOperatorLink"
+          type="button"
+          class="text-slate-500 hover:text-slate-300 underline decoration-slate-700 underline-offset-4 transition cursor-pointer"
+          title="Kiosk & System Administration"
+        >
+          Operator
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- PIN-PROTECTED OPERATOR / ADMIN CONSOLE MODAL                          -->
+  <!-- ===================================================================== -->
+  <div
+    id="operatorModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="operatorModalTitle"
+  >
+    <div class="w-full max-w-2xl glass-panel rounded-3xl border border-slate-700/90 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-civic-900/90">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-saffron-500/15 text-saffron-400">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="operatorModalTitle" class="text-sm sm:text-base font-bold text-white">
+              Operator &amp; Kiosk Console
+            </h3>
+            <p class="text-[11px] text-slate-400">Protected System Routing, Custom Schemes &amp; Diagnostics</p>
+          </div>
+        </div>
+        <button
+          id="closeOperatorModalBtn"
+          type="button"
+          class="p-2 rounded-xl bg-civic-850 hover:bg-slate-800 text-slate-300 cursor-pointer transition"
+          aria-label="Close Operator Console"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- PIN Lock View -->
+      <div id="operatorPinView" class="p-6 sm:p-8 flex flex-col items-center text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-saffron-400">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-white">Enter Operator PIN</h4>
+          <p class="text-xs text-slate-400 mt-1">Default kiosk PIN is <span class="font-mono text-saffron-400">1234</span> (changeable after unlock)</p>
+        </div>
+        <form id="operatorPinForm" class="w-full max-w-xs flex flex-col gap-3">
+          <input
+            id="operatorPinInput"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="••••"
+            class="w-full text-center tracking-[0.4em] text-lg font-mono bg-civic-950 border border-slate-700 focus:border-saffron-500 rounded-2xl px-4 py-3 text-white focus:outline-none"
+          />
+          <p id="operatorPinError" class="hidden text-xs text-rose-400 font-medium">Incorrect PIN. Please try again.</p>
+          <button
+            type="submit"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-saffron-500 to-emerald-500 text-civic-950 font-semibold text-xs sm:text-sm hover:brightness-110 transition cursor-pointer"
+          >
+            Unlock Operator Console
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Operator Controls View -->
+      <div id="operatorConsoleView" class="hidden flex-1 overflow-y-auto transcript-scroll p-5 space-y-6">
+
+        <!-- Section 1: AI Engine Routing, Kiosk Display Theme & Google AI Studio API Key -->
+        <div class="space-y-3 bg-civic-900/75 p-4 rounded-2xl border border-slate-800">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-saffron-400">1. AI Engine Routing, Kiosk Theme &amp; API Key</h4>
+            <button
+              id="lockOperatorBtn"
+              type="button"
+              class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+            >
+              Lock Console
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="routingModeSelect" class="block text-[11px] font-medium text-slate-300 mb-1">Engine Routing Mode</label>
+              <select
+                id="routingModeSelect"
+                class="w-full bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+              >
+                <option value="smart">Smart Auto (Cloud AI + Civic Fallback)</option>
+                <option value="offline">Built-in Civic Engine Only (Instant Offline)</option>
+                <option value="live">Live Audio Streaming (Experimental)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="kioskThemePolicySelect" class="block text-[11px] font-medium text-slate-300 mb-1">Kiosk Display Theme</label>
+              <select
+                id="kioskThemePolicySelect"
+                class="w-full bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+              >
+                <option value="night">Citizen Choice (Default Night)</option>
+                <option value="day">Citizen Choice (Default Day)</option>
+                <option value="auto">Auto Schedule (6 AM – 6 PM IST Day)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="newOperatorPinInput" class="block text-[11px] font-medium text-slate-300 mb-1">Change Operator PIN</label>
+              <div class="flex gap-2">
+                <input
+                  id="newOperatorPinInput"
+                  type="password"
+                  maxlength="8"
+                  placeholder="New PIN (4-8 digits)"
+                  class="flex-1 bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+                />
+                <button
+                  id="saveNewPinBtn"
+                  type="button"
+                  class="px-3 py-2 rounded-xl bg-civic-800 hover:bg-civic-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer"
+                >
+                  Update
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="operatorApiKeyInput" class="block text-[11px] font-medium text-slate-300 mb-1">
+              Optional Google AI Studio API Key (Stored locally in browser)
+            </label>
+            <div class="flex flex-wrap gap-2">
+              <input
+                id="operatorApiKeyInput"
+                type="password"
+                placeholder="AIzaSy..."
+                class="flex-1 min-w-[200px] bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-saffron-500"
+              />
+              <button
+                id="saveApiKeyBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Save Key
+              </button>
+              <button
+                id="clearApiKeyBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-civic-850 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+            <p id="operatorFeedbackMsg" class="hidden mt-1.5 text-[11px] text-emerald-400 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Section 2: Local / State Scheme Publisher -->
+        <div class="space-y-3 bg-civic-900/75 p-4 rounded-2xl border border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Publish Custom Local / State Scheme</h4>
+          <form id="customSchemeForm" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                id="customSchemeTitle"
+                type="text"
+                required
+                placeholder="Scheme Title (e.g., UP Vishwakarma Shram Samman)"
+                class="bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+              />
+              <input
+                id="customSchemeTag"
+                type="text"
+                placeholder="Badge / Dept (e.g., UP State • ₹10,000)"
+                class="bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+              />
+            </div>
+            <textarea
+              id="customSchemeDetails"
+              rows="3"
+              required
+              placeholder="Eligibility, required documents, official portal, and helpline details (Hindi / English)..."
+              class="w-full bg-civic-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-saffron-500"
+            ></textarea>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-400 text-civic-950 font-semibold text-xs cursor-pointer transition"
+            >
+              + Add Scheme to Citizen View
+            </button>
+          </form>
+
+          <div id="operatorCustomSchemesList" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- Section 3: Silent System Diagnostics Log -->
+        <div class="space-y-2 bg-civic-900/75 p-4 rounded-2xl border border-slate-800">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">3. Silent System Diagnostics Log</h4>
+            <button
+              id="clearDiagnosticsBtn"
+              type="button"
+              class="text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer"
+            >
+              Clear Log
+            </button>
+          </div>
+          <div
+            id="diagnosticsLogBox"
+            class="h-32 overflow-y-auto transcript-scroll bg-civic-950 border border-slate-800 rounded-xl p-2.5 font-mono text-[11px] text-slate-300 space-y-1"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC (Modular, Commented, Defensive & Error-Handled)       -->
+  <!-- ======================================================================= -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // 1. STORAGE KEYS & APPLICATION STATE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PIN: 'sss_operator_pin_v1',
+      API_KEY: 'sss_custom_api_key_v1',
+      ROUTING_MODE: 'sss_routing_mode_v1',
+      CUSTOM_SCHEMES: 'sss_custom_schemes_v1',
+      LANG_PREF: 'sss_lang_pref_v1',
+      VOICE_ENABLED: 'sss_voice_enabled_v1',
+      SPEECH_RATE: 'sss_speech_rate_v1',
+      THEME_MODE: 'sss_theme_mode',
+      KIOSK_THEME_POLICY: 'sss_kiosk_theme_policy'
+    };
+
+    const GEMINI_TEXT_MODEL = 'gemini-2.5-flash';
+    const SILENCE_AUTO_SEND_MS = 2400;
+
+    function computeIstScheduleTheme() {
+      const nowUtcMs = Date.now() + new Date().getTimezoneOffset() * 60000;
+      const istDate = new Date(nowUtcMs + 5.5 * 3600000);
+      const istHour = istDate.getHours();
+      return istHour >= 6 && istHour < 18 ? 'day' : 'night';
+    }
+
+    function resolveInitialThemeMode() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
+        if (savedTheme === 'day' || savedTheme === 'night') return savedTheme;
+        const policy = localStorage.getItem(STORAGE_KEYS.KIOSK_THEME_POLICY) || 'night';
+        if (policy === 'auto') return computeIstScheduleTheme();
+        return policy === 'day' ? 'day' : 'night';
+      } catch (_) {
+        return 'night';
+      }
+    }
+
+    function loadCustomSchemesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_SCHEMES);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    const state = {
+      // Citizen UI Preferences
+      themeMode: resolveInitialThemeMode(),
+      kioskThemePolicy: localStorage.getItem(STORAGE_KEYS.KIOSK_THEME_POLICY) || 'night',
+      languagePref: localStorage.getItem(STORAGE_KEYS.LANG_PREF) || 'auto',
+      voiceOutputEnabled: localStorage.getItem(STORAGE_KEYS.VOICE_ENABLED) !== 'false',
+      speechRate: parseFloat(localStorage.getItem(STORAGE_KEYS.SPEECH_RATE) || '1.0'),
+      connectionStatus: 'ready',
+
+      // Voice Recognition (Exclusive Web Speech API Ownership)
+      isUserListening: false,
+      recognition: null,
+      basePrefixText: '',
+      committedSegments: [],
+      liveInterimText: '',
+      suppressVoiceAutoSend: false,
+      silenceTimerId: null,
+      autoSendRafId: null,
+      silenceDeadlineMs: 0,
+
+      // Speech Synthesis (TTS) & Visualizer Energy
+      isAssistantSpeaking: false,
+      audioEnergy: 0.14,
+      targetEnergy: 0.14,
+
+      // Conversation & Non-Blocking Request Tracking
+      messages: [],
+      chatHistory: [],
+      currentRequestId: 0,
+
+      // Operator Console State
+      operatorPin: localStorage.getItem(STORAGE_KEYS.PIN) || '1234',
+      operatorUnlocked: false,
+      routingMode: localStorage.getItem(STORAGE_KEYS.ROUTING_MODE) || 'smart',
+      customApiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+      cloudBlocked403: false,
+      customSchemes: loadCustomSchemesFromStorage(),
+      diagnosticsLog: [],
+      emblemClickCount: 0,
+      emblemClickResetTimer: null
+    };
+
+    // =========================================================================
+    // 2. DOM REFERENCES
+    // =========================================================================
+    const dom = {
+      brandEmblemBtn: document.getElementById('brandEmblemBtn'),
+      statusBadge: document.getElementById('statusBadge'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      themeSunIcon: document.getElementById('themeSunIcon'),
+      themeMoonIcon: document.getElementById('themeMoonIcon'),
+      themeToggleLabel: document.getElementById('themeToggleLabel'),
+      languageSelect: document.getElementById('languageSelect'),
+      voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+      voiceToggleIcon: document.getElementById('voiceToggleIcon'),
+      voiceToggleText: document.getElementById('voiceToggleText'),
+      speechRateSelect: document.getElementById('speechRateSelect'),
+
+      micNoticeBanner: document.getElementById('micNoticeBanner'),
+      micNoticeText: document.getElementById('micNoticeText'),
+      dismissMicNoticeBtn: document.getElementById('dismissMicNoticeBtn'),
+
+      visualizerWrapper: document.getElementById('visualizerWrapper'),
+      tricolorOrbCanvas: document.getElementById('tricolorOrbCanvas'),
+      orbCenterLabel: document.getElementById('orbCenterLabel'),
+      orbSubLabel: document.getElementById('orbSubLabel'),
+
+      primaryMicBtn: document.getElementById('primaryMicBtn'),
+      primaryMicIcon: document.getElementById('primaryMicIcon'),
+      primaryMicText: document.getElementById('primaryMicText'),
+      stopSpeakingBtn: document.getElementById('stopSpeakingBtn'),
+
+      serviceCardsGrid: document.getElementById('serviceCardsGrid'),
+      customServiceCardsGrid: document.getElementById('customServiceCardsGrid'),
+
+      copyAllBtn: document.getElementById('copyAllBtn'),
+      copyAllIcon: document.getElementById('copyAllIcon'),
+      copyAllText: document.getElementById('copyAllText'),
+      clearTranscriptBtn: document.getElementById('clearTranscriptBtn'),
+      transcriptContainer: document.getElementById('transcriptContainer'),
+      transcriptEmptyState: document.getElementById('transcriptEmptyState'),
+
+      chatForm: document.getElementById('chatForm'),
+      chatboxListeningBanner: document.getElementById('chatboxListeningBanner'),
+      editDictatedTextBtn: document.getElementById('editDictatedTextBtn'),
+      autoSendProgressBar: document.getElementById('autoSendProgressBar'),
+      chatboxInputWrapper: document.getElementById('chatboxInputWrapper'),
+      inlineMicBtn: document.getElementById('inlineMicBtn'),
+      inlineMicIcon: document.getElementById('inlineMicIcon'),
+      chatInput: document.getElementById('chatInput'),
+      sendBtn: document.getElementById('sendBtn'),
+
+      turnCounter: document.getElementById('turnCounter'),
+      openOperatorLink: document.getElementById('openOperatorLink'),
+
+      operatorModal: document.getElementById('operatorModal'),
+      closeOperatorModalBtn: document.getElementById('closeOperatorModalBtn'),
+      operatorPinView: document.getElementById('operatorPinView'),
+      operatorPinForm: document.getElementById('operatorPinForm'),
+      operatorPinInput: document.getElementById('operatorPinInput'),
+      operatorPinError: document.getElementById('operatorPinError'),
+      operatorConsoleView: document.getElementById('operatorConsoleView'),
+      lockOperatorBtn: document.getElementById('lockOperatorBtn'),
+      routingModeSelect: document.getElementById('routingModeSelect'),
+      kioskThemePolicySelect: document.getElementById('kioskThemePolicySelect'),
+      newOperatorPinInput: document.getElementById('newOperatorPinInput'),
+      saveNewPinBtn: document.getElementById('saveNewPinBtn'),
+      operatorApiKeyInput: document.getElementById('operatorApiKeyInput'),
+      saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+      operatorFeedbackMsg: document.getElementById('operatorFeedbackMsg'),
+      customSchemeForm: document.getElementById('customSchemeForm'),
+      customSchemeTitle: document.getElementById('customSchemeTitle'),
+      customSchemeTag: document.getElementById('customSchemeTag'),
+      customSchemeDetails: document.getElementById('customSchemeDetails'),
+      operatorCustomSchemesList: document.getElementById('operatorCustomSchemesList'),
+      clearDiagnosticsBtn: document.getElementById('clearDiagnosticsBtn'),
+      diagnosticsLogBox: document.getElementById('diagnosticsLogBox')
+    };
+
+    // =========================================================================
+    // 3. UTILITIES, DIAGNOSTICS & CLIPBOARD
+    // =========================================================================
+    function logDiagnostic(category, message) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.diagnosticsLog.unshift(`[${time}] [${category}] ${message}`);
+      if (state.diagnosticsLog.length > 60) state.diagnosticsLog.pop();
+      if (state.operatorUnlocked) renderDiagnosticsLog();
+    }
+
+    function renderDiagnosticsLog() {
+      if (!dom.diagnosticsLogBox) return;
+      if (state.diagnosticsLog.length === 0) {
+        dom.diagnosticsLogBox.innerHTML = '<div class="text-slate-500">No diagnostic entries yet.</div>';
+        return;
+      }
+      dom.diagnosticsLogBox.innerHTML = state.diagnosticsLog
+        .map((line) => `<div class="leading-snug">${escapeHtml(line)}</div>`)
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function refreshLucideIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (_) {}
+    }
+
+    function copyTextToClipboard(text, onSuccess) {
+      if (!text) return;
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (typeof onSuccess === 'function') onSuccess();
+      } catch (err) {
+        logDiagnostic('CLIPBOARD', `Copy fallback error: ${err.message}`);
+      }
+    }
+
+    function detectHindiText(text) {
+      if (state.languagePref === 'hi') return true;
+      if (state.languagePref === 'en') return false;
+      return /[\u0900-\u097F]/.test(text);
+    }
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS (TTS) — BILINGUAL HINDI / ENGLISH VOICE OUTPUT
+    // =========================================================================
+    function cleanTextForSpeech(rawText) {
+      return String(rawText)
+        .replace(/\*\*/g, '')
+        .replace(/[*#_`~>•]/g, ' ')
+        .replace(/https?:\/\/[^\s)]+/g, 'official portal')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function selectBestVoice(isHindi) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length === 0) return null;
+
+      if (isHindi) {
+        return (
+          voices.find((v) => v.lang.toLowerCase().includes('hi-in')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('hi')) ||
+          voices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
+          voices[0]
+        );
+      }
+      return (
+        voices.find((v) => v.lang.toLowerCase().includes('en-in')) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+        voices[0]
+      );
+    }
+
+    function stopAllSpeechOutput() {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+      state.isAssistantSpeaking = false;
+      if (!state.isUserListening) {
+        state.targetEnergy = 0.14;
+        updateStatusUI('ready');
+      }
+      updatePrimaryButtonUI();
+    }
+
+    function speakText(rawText, forceSpeak = false) {
+      if (!forceSpeak && !state.voiceOutputEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const cleaned = cleanTextForSpeech(rawText);
+        if (!cleaned) return;
+
+        const isHindi = detectHindiText(cleaned);
+        const utterance = new SpeechSynthesisUtterance(cleaned);
+        const voice = selectBestVoice(isHindi);
+        if (voice) utterance.voice = voice;
+        utterance.lang = isHindi ? 'hi-IN' : 'en-IN';
+        utterance.rate = state.speechRate || 1.0;
+        utterance.pitch = 1.0;
+
+        utterance.onstart = () => {
+          state.isAssistantSpeaking = true;
+          state.targetEnergy = 0.72;
+          updateStatusUI('speaking');
+          updatePrimaryButtonUI();
+        };
+
+        utterance.onboundary = () => {
+          state.targetEnergy = 0.55 + Math.random() * 0.42;
+        };
+
+        utterance.onend = () => {
+          state.isAssistantSpeaking = false;
+          if (!state.isUserListening) {
+            state.targetEnergy = 0.14;
+            updateStatusUI('ready');
+          }
+          updatePrimaryButtonUI();
+        };
+
+        utterance.onerror = () => {
+          state.isAssistantSpeaking = false;
+          if (!state.isUserListening) {
+            state.targetEnergy = 0.14;
+            updateStatusUI('ready');
+          }
+          updatePrimaryButtonUI();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        logDiagnostic('TTS', `Speech synthesis notice: ${err.message}`);
+      }
+    }
+
+    // =========================================================================
+    // 5. CITIZEN STATUS, DAY/NIGHT THEME, LANGUAGE & VOICE OUTPUT (TTS)
+    // =========================================================================
+    /**
+     * Applies 'day' or 'night' theme across <html>, toggle pill UI, and forces an immediate
+     * redraw of the 60fps Tricolor Acoustic Visualizer canvas.
+     */
+    function applyThemeMode(mode, persistCitizenChoice = true) {
+      const nextTheme = mode === 'day' ? 'day' : 'night';
+      state.themeMode = nextTheme;
+      document.documentElement.setAttribute('data-theme', nextTheme);
+
+      if (nextTheme === 'night') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      if (persistCitizenChoice) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME_MODE, nextTheme);
+        } catch (_) {}
+      }
+
+      if (dom.themeToggleBtn && dom.themeToggleLabel) {
+        const isDay = nextTheme === 'day';
+        dom.themeToggleBtn.setAttribute('aria-pressed', String(isDay));
+        dom.themeToggleLabel.textContent = isDay ? 'Day • दिन' : 'Night • रात';
+        if (dom.themeSunIcon) dom.themeSunIcon.classList.toggle('hidden', !isDay);
+        if (dom.themeMoonIcon) dom.themeMoonIcon.classList.toggle('hidden', isDay);
+      }
+
+      // Force immediate canvas frame redraw so orb colors match the active theme instantaneously
+      lastDrawTimeMs = 0;
+    }
+
+    function updateStatusUI(mode) {
+      state.connectionStatus = mode;
+      if (!dom.statusBadge || !dom.statusDot || !dom.statusText) return;
+
+      if (mode === 'listening') {
+        dom.statusBadge.className =
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-saffron-500/20 text-saffron-300 border-saffron-500/45 transition-all';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-saffron-400 animate-ping';
+        dom.statusText.textContent = 'Listening • सुन रहा हूँ';
+        if (dom.orbCenterLabel) dom.orbCenterLabel.textContent = 'सुन रहा हूँ...';
+        if (dom.orbSubLabel) dom.orbSubLabel.textContent = 'Speak your full sentence clearly / पूरा वाक्य बोलें';
+      } else if (mode === 'speaking') {
+        dom.statusBadge.className =
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-sky-500/20 text-sky-300 border-sky-500/45 transition-all';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+        dom.statusText.textContent = 'Speaking • बता रहा हूँ';
+        if (dom.orbCenterLabel) dom.orbCenterLabel.textContent = 'बता रहा हूँ';
+        if (dom.orbSubLabel) dom.orbSubLabel.textContent = 'Reading checklist guidance aloud / जानकारी पढ़ी जा रही है';
+      } else if (mode === 'thinking') {
+        dom.statusBadge.className =
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-amber-500/20 text-amber-300 border-amber-500/45 transition-all';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        dom.statusText.textContent = 'Preparing • जानकारी तैयार';
+        if (dom.orbCenterLabel) dom.orbCenterLabel.textContent = 'खोज रहा हूँ...';
+        if (dom.orbSubLabel) dom.orbSubLabel.textContent = 'Preparing official document checklist / सूची तैयार हो रही है';
+      } else {
+        dom.statusBadge.className =
+          'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/35 transition-all';
+        dom.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        dom.statusText.textContent = 'Seva Ready • सेवा तैयार';
+        if (dom.orbCenterLabel) dom.orbCenterLabel.textContent = 'बोलकर पूछें';
+        if (dom.orbSubLabel) dom.orbSubLabel.textContent = 'Tap Mic to Speak in Hindi or English / बोलकर पूछें';
+      }
+    }
+
+    function updatePrimaryButtonUI() {
+      if (!dom.primaryMicBtn || !dom.primaryMicText) return;
+
+      if (state.isUserListening) {
+        dom.primaryMicBtn.className =
+          'px-6 sm:px-7 py-3.5 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-rose-600 to-amber-600 hover:brightness-110 shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]';
+        dom.primaryMicText.textContent = 'Done & Send / भेजें';
+        dom.inlineMicBtn.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-500/50');
+      } else {
+        dom.primaryMicBtn.className =
+          'px-6 sm:px-7 py-3.5 rounded-2xl font-semibold text-sm text-civic-950 bg-gradient-to-r from-saffron-500 via-amber-400 to-emerald-400 hover:brightness-110 shadow-lg shadow-saffron-500/20 transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]';
+        dom.primaryMicText.textContent = 'Start Speaking / बोलना शुरू करें';
+        dom.inlineMicBtn.classList.remove('bg-rose-500/20', 'text-rose-300', 'border-rose-500/50');
+      }
+
+      if (dom.stopSpeakingBtn) {
+        dom.stopSpeakingBtn.disabled = !(state.isUserListening || state.isAssistantSpeaking);
+      }
+    }
+
+    function updateVoiceToggleUI() {
+      if (!dom.voiceToggleBtn || !dom.voiceToggleText) return;
+      if (state.voiceOutputEnabled) {
+        dom.voiceToggleBtn.className =
+          'px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer';
+        dom.voiceToggleText.textContent = 'Voice On';
+      } else {
+        dom.voiceToggleBtn.className =
+          'px-2.5 py-1 rounded-lg text-xs font-medium bg-civic-850 text-slate-400 border border-slate-700/80 hover:text-slate-200 transition flex items-center gap-1.5 cursor-pointer';
+        dom.voiceToggleText.textContent = 'Muted';
+      }
+    }
+
+    // =========================================================================
+    // 6. EXCLUSIVE WHOLE-SENTENCE SPEECH RECOGNITION & LIVE CHATBOX DICTATION
+    // =========================================================================
+    function syncChatInputUI() {
+      if (!dom.chatInput || !dom.sendBtn) return;
+
+      // Auto-expand textarea height cleanly up to max-h-28
+      dom.chatInput.style.height = 'auto';
+      dom.chatInput.style.height = `${Math.min(dom.chatInput.scrollHeight, 112)}px`;
+
+      const hasText = dom.chatInput.value.trim().length > 0;
+      if (hasText) {
+        dom.sendBtn.className =
+          'px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-saffron-500 to-emerald-500 hover:brightness-110 text-civic-950 font-semibold text-xs transition shadow-md cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-[0.97]';
+      } else {
+        dom.sendBtn.className =
+          'px-3.5 py-2.5 rounded-xl bg-civic-800 hover:bg-civic-700 text-slate-300 border border-slate-700/80 font-semibold text-xs transition shadow-sm cursor-pointer shrink-0 flex items-center gap-1.5 active:scale-[0.97]';
+      }
+    }
+
+    function composeLiveDictationText() {
+      const parts = [];
+      if (state.basePrefixText) parts.push(state.basePrefixText);
+      if (state.committedSegments.length > 0) parts.push(state.committedSegments.join(' '));
+      if (state.liveInterimText) parts.push(state.liveInterimText);
+      return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function clearSilenceAutoSendTimer() {
+      if (state.silenceTimerId) {
+        clearTimeout(state.silenceTimerId);
+        state.silenceTimerId = null;
+      }
+      if (state.autoSendRafId) {
+        cancelAnimationFrame(state.autoSendRafId);
+        state.autoSendRafId = null;
+      }
+      if (dom.autoSendProgressBar) {
+        dom.autoSendProgressBar.style.transform = 'scaleX(1)';
+      }
+    }
+
+    function startSilenceAutoSendTimer() {
+      clearSilenceAutoSendTimer();
+      state.silenceDeadlineMs = performance.now() + SILENCE_AUTO_SEND_MS;
+
+      const animateProgress = (now) => {
+        if (!state.isUserListening) return;
+        const remaining = Math.max(0, state.silenceDeadlineMs - now);
+        const ratio = remaining / SILENCE_AUTO_SEND_MS;
+        if (dom.autoSendProgressBar) {
+          dom.autoSendProgressBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
+        }
+        if (remaining > 0) {
+          state.autoSendRafId = requestAnimationFrame(animateProgress);
+        }
+      };
+      state.autoSendRafId = requestAnimationFrame(animateProgress);
+
+      state.silenceTimerId = setTimeout(() => {
+        if (!state.isUserListening) return;
+        const composed = composeLiveDictationText();
+        if (composed.length > 0) {
+          logDiagnostic('VOICE', '2.4s sentence-end silence reached; auto-submitting sentence');
+          stopListening('submit');
+        }
+      }, SILENCE_AUTO_SEND_MS);
+    }
+
+    function showPoliteMicNotice(customMessage) {
+      if (!dom.micNoticeBanner) return;
+      if (customMessage && dom.micNoticeText) {
+        dom.micNoticeText.textContent = customMessage;
+      }
+      dom.micNoticeBanner.classList.remove('hidden');
+      dom.micNoticeBanner.classList.add('flex');
+    }
+
+    function startListening() {
+      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionCtor) {
+        showPoliteMicNotice(
+          'इस ब्राउज़र में वॉइस टाइपिंग उपलब्ध नहीं है। कृपया नीचे चैटबॉक्स में लिखें या सेवा कार्ड पर टैप करें।'
+        );
+        dom.chatInput.focus();
+        return;
+      }
+
+      // Stop any ongoing TTS playback so mic captures clean user speech
+      stopAllSpeechOutput();
+
+      if (state.isUserListening) return;
+
+      state.isUserListening = true;
+      state.suppressVoiceAutoSend = false;
+      state.basePrefixText = (dom.chatInput.value || '').trim();
+      state.committedSegments = [];
+      state.liveInterimText = '';
+      state.targetEnergy = 0.42;
+
+      updateStatusUI('listening');
+      updatePrimaryButtonUI();
+      dom.chatboxListeningBanner.classList.remove('hidden');
+      dom.chatboxListeningBanner.classList.add('flex');
+      dom.chatboxInputWrapper.classList.add('chatbox-listening-active');
+
+      const launchRecognitionSession = () => {
+        if (!state.isUserListening) return;
+
+        try {
+          const recognition = new SpeechRecognitionCtor();
+          state.recognition = recognition;
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+          recognition.lang = state.languagePref === 'en' ? 'en-IN' : 'hi-IN';
+
+          recognition.onaudiostart = () => {
+            state.targetEnergy = 0.48;
+          };
+
+          recognition.onsoundstart = () => {
+            state.targetEnergy = 0.65;
+          };
+
+          recognition.onspeechstart = () => {
+            state.targetEnergy = 0.78;
+          };
+
+          recognition.onresult = (event) => {
+            if (!state.isUserListening) return;
+            let interimChunk = '';
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              const transcript = (res[0] && res[0].transcript ? res[0].transcript : '').trim();
+              if (!transcript) continue;
+
+              if (res.isFinal) {
+                state.committedSegments.push(transcript);
+              } else {
+                interimChunk += (interimChunk ? ' ' : '') + transcript;
+              }
+            }
+
+            state.liveInterimText = interimChunk;
+            state.targetEnergy = 0.62 + Math.random() * 0.35;
+
+            // Live word-by-word update directly in #chatInput
+            dom.chatInput.value = composeLiveDictationText();
+            syncChatInputUI();
+
+            // Reset 2.4s silence timer on every spoken phrase
+            if (dom.chatInput.value.trim().length > 0) {
+              startSilenceAutoSendTimer();
+            }
+          };
+
+          recognition.onspeechend = () => {
+            state.targetEnergy = 0.35;
+          };
+
+          recognition.onerror = (event) => {
+            const errCode = event && event.error ? event.error : 'unknown';
+            logDiagnostic('VOICE', `SpeechRecognition notice: ${errCode}`);
+
+            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+              state.suppressVoiceAutoSend = true;
+              stopListening('none');
+              showPoliteMicNotice(
+                'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र में Mic Allow करें या नीचे लिखकर पूछें।'
+              );
+            }
+          };
+
+          recognition.onend = () => {
+            // Promote any uncommitted interim text before deciding whether to stitch or finish
+            if (state.liveInterimText) {
+              state.committedSegments.push(state.liveInterimText);
+              state.liveInterimText = '';
+            }
+
+            if (state.isUserListening && !state.suppressVoiceAutoSend) {
+              // Browser stopped mid-sentence after a breath pause; stitch seamlessly after 120ms
+              setTimeout(() => {
+                if (state.isUserListening && !state.suppressVoiceAutoSend) {
+                  launchRecognitionSession();
+                }
+              }, 120);
+            }
+          };
+
+          recognition.start();
+        } catch (err) {
+          logDiagnostic('VOICE', `Start recognition catch: ${err.message}`);
+          stopListening('none');
+        }
+      };
+
+      launchRecognitionSession();
+    }
+
+    /**
+     * Stops active voice capture cleanly.
+     * @param {'submit' | 'edit' | 'none'} action
+     */
+    function stopListening(action = 'submit') {
+      clearSilenceAutoSendTimer();
+
+      if (state.liveInterimText) {
+        state.committedSegments.push(state.liveInterimText);
+        state.liveInterimText = '';
+      }
+
+      const finalCapturedText = composeLiveDictationText() || (dom.chatInput.value || '').trim();
+
+      // Suppress auto-send and mark listening false BEFORE aborting recognition
+      state.suppressVoiceAutoSend = true;
+      state.isUserListening = false;
+
+      if (state.recognition) {
+        try {
+          state.recognition.abort();
+        } catch (_) {}
+        state.recognition = null;
+      }
+
+      dom.chatboxListeningBanner.classList.add('hidden');
+      dom.chatboxListeningBanner.classList.remove('flex');
+      dom.chatboxInputWrapper.classList.remove('chatbox-listening-active');
+
+      if (!state.isAssistantSpeaking) {
+        state.targetEnergy = 0.14;
+        updateStatusUI('ready');
+      }
+      updatePrimaryButtonUI();
+
+      if (action === 'edit') {
+        dom.chatInput.value = finalCapturedText;
+        syncChatInputUI();
+        dom.chatInput.focus();
+      } else if (action === 'submit' && finalCapturedText.length > 0) {
+        sendMessage(finalCapturedText);
+      }
+    }
+
+    // =========================================================================
+    // 7. TRANSCRIPT & CHECKLIST RENDERING
+    // =========================================================================
+    function formatChecklistHtml(rawText) {
+      const lines = String(rawText).split('\n');
+      return lines
+        .map((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return '<div class="h-1.5"></div>';
+
+          // Bold **heading** conversion
+          const withBold = escapeHtml(trimmed).replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+
+          if (trimmed.startsWith('•') || trimmed.startsWith('-') || /^\d+\./.test(trimmed)) {
+            return `<p class="text-xs sm:text-[13px] text-slate-200 leading-relaxed pl-2">${withBold}</p>`;
+          }
+          return `<p class="text-xs sm:text-[13px] text-slate-200 leading-relaxed">${withBold}</p>`;
+        })
+        .join('');
+    }
+
+    function appendMessageBubble(role, text) {
+      if (!dom.transcriptContainer) return;
+
+      if (dom.transcriptEmptyState && dom.transcriptEmptyState.parentNode === dom.transcriptContainer) {
+        dom.transcriptEmptyState.remove();
+      }
+
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.messages.push({ role, text, time: timeStr });
+
+      const userTurns = state.messages.filter((m) => m.role === 'user').length;
+      if (dom.turnCounter) {
+        dom.turnCounter.textContent = `${userTurns} ${userTurns === 1 ? 'query' : 'queries'}`;
+      }
+
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex flex-col items-end';
+        wrapper.innerHTML = `
+          <div class="user-bubble-card max-w-[88%] rounded-2xl rounded-tr-sm border px-3.5 py-2.5 text-xs sm:text-sm shadow-sm">
+            <div class="flex items-center justify-between gap-3 text-[10px] text-saffron-300 font-semibold mb-1">
+              <span>आप • Citizen</span>
+              <span class="text-slate-400 font-normal">${escapeHtml(timeStr)}</span>
+            </div>
+            <p class="leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex flex-col items-start';
+        wrapper.innerHTML = `
+          <div class="ai-bubble-card w-full rounded-2xl rounded-tl-sm border px-3.5 py-3 shadow-md space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-[10px] text-emerald-400 font-semibold">
+              <span class="flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Sarkari Seva Sahayak
+              </span>
+              <span class="text-slate-400 font-normal">${escapeHtml(timeStr)}</span>
+            </div>
+
+            <div class="space-y-1">${formatChecklistHtml(text)}</div>
+
+            <div class="pt-2 border-t border-slate-800/90 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="replay-msg-btn msg-action-btn px-2.5 py-1 rounded-lg hover:bg-emerald-500/15 text-[11px] font-medium text-emerald-300 border transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>Listen / सुनें</span>
+              </button>
+
+              <button
+                type="button"
+                class="copy-msg-btn msg-action-btn px-2.5 py-1 rounded-lg hover:bg-saffron-500/15 text-[11px] font-medium text-saffron-300 border transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Checklist / कॉपी करें</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const replayBtn = wrapper.querySelector('.replay-msg-btn');
+        if (replayBtn) {
+          replayBtn.addEventListener('click', () => speakText(text, true));
+        }
+
+        const copyBtn = wrapper.querySelector('.copy-msg-btn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            copyTextToClipboard(cleanTextForSpeech(text), () => {
+              const span = copyBtn.querySelector('span');
+              if (span) {
+                const orig = span.textContent;
+                span.textContent = 'Copied! / कॉपी हो गया';
+                setTimeout(() => {
+                  span.textContent = orig;
+                }, 1600);
+              }
+            });
+          });
+        }
+      }
+
+      dom.transcriptContainer.appendChild(wrapper);
+      refreshLucideIcons();
+      dom.transcriptContainer.scrollTop = dom.transcriptContainer.scrollHeight;
+    }
+
+    // =========================================================================
+    // 8. NOVEMBER 2026 BILINGUAL CIVIC KNOWLEDGE ENGINE + SMART CLOUD ROUTING
+    // =========================================================================
+    const CIVIC_SCHEMES_DB = [
+      {
+        keywords: ['kisan', 'किसान', 'pm-kisan', 'pmkisan', 'installment', 'किस्त', 'farmer', 'agristack'],
+        hi: `**पीएम-किसान सम्मान निधि (PM-Kisan Yojana — नवंबर 2026 अपडेट)**
+• **लाभ:** पात्र किसान परिवारों को ₹6,000 प्रति वर्ष (₹2,000 की 3 किस्तों में सीधे DBT बैंक खाते में)। 24वीं किस्त 30 अक्टूबर 2026 को जारी हो चुकी है और अगली 25वीं किस्त हेतु **Farmer ID (AgriStack)** व **e-KYC** अनिवार्य है।
+• **आवश्यक दस्तावेज़:**
+  1. आधार कार्ड (मोबाइल नंबर लिंक होना अनिवार्य)
+  2. भूमि खतौनी / भूलेख दस्तावेज़ (Land Holding Record)
+  3. आधार-सीडेड (NPCI DBT सक्रिय) बैंक खाता पासबुक
+  4. राज्य का **Farmer ID (फार्मर रजिस्ट्री कार्ड)**
+• **आधिकारिक पोर्टल व हेल्पलाइन:** pmkisan.gov.in • हेल्पलाइन: **155261 / 1800-115-526**`,
+        en: `**PM-Kisan Samman Nidhi Yojana (Updated Nov 2026)**
+• **Benefit:** ₹6,000/year in 3 equal ₹2,000 installments via Direct Benefit Transfer (DBT). The 24th installment was released on Oct 30, 2026; **Farmer ID (AgriStack)** and **e-KYC** are mandatory for upcoming 25th installment payouts.
+• **Required Documents:**
+  1. Aadhaar Card (linked with active mobile number)
+  2. Land Ownership Record (Khatauni / RoR)
+  3. NPCI DBT-enabled Bank Account Passbook
+  4. State **Farmer Registry ID**
+• **Official Portal & Helpline:** pmkisan.gov.in • Helpline: **155261 / 1800-115-526**`
+      },
+      {
+        keywords: ['ayushman', 'आयुष्मान', 'pmjay', 'pm-jay', 'vay vandana', 'वय वंदना', '70+', 'hospital', 'health'],
+        hi: `**आयुष्मान भारत PM-JAY व आयुष्मान वय वंदना कार्ड (70+ वरिष्ठ नागरिक)**
+• **लाभ:** सूचीबद्ध सरकारी एवं निजी अस्पतालों में प्रति परिवार **₹5 लाख प्रति वर्ष** का कैशलेस इलाज। **70 वर्ष या उससे अधिक** आयु के सभी वरिष्ठ नागरिकों (चाहे आय कुछ भी हो) को अतिरिक्त ₹5 लाख का **आयुष्मान वय वंदना कार्ड** मिलता है।
+• **आवश्यक दस्तावेज़:**
+  1. आधार कार्ड (70+ कार्ड के लिए आधार में जन्मतिथि सत्यापित होनी चाहिए)
+  2. राशन कार्ड / फैमिली आईडी (UP Family ID) या पीएम पत्र
+  3. आधार से लिंक मोबाइल नंबर (Face Auth / OTP e-KYC हेतु)
+• **आधिकारिक पोर्टल व हेल्पलाइन:** beneficiary.nha.gov.in • टोल-फ्री: **14555**`,
+        en: `**Ayushman Bharat PM-JAY & Ayushman Vay Vandana Card (70+ Seniors)**
+• **Benefit:** Cashless hospitalization cover up to **₹5 Lakh per year** across empaneled hospitals. All senior citizens aged **70 years and above** (regardless of income) qualify for the dedicated **Ayushman Vay Vandana Card**.
+• **Required Documents:**
+  1. Aadhaar Card (with verified Date of Birth for 70+ enrollment)
+  2. Ration Card / State Family ID / PM-JAY Family Record
+  3. Aadhaar-linked mobile number for OTP / Face Authentication e-KYC
+• **Official Portal & Helpline:** beneficiary.nha.gov.in • Toll-Free: **14555**`
+      },
+      {
+        keywords: ['income', 'caste', 'domicile', 'आय', 'जाति', 'निवास', 'certificate', 'प्रमाण', 'edistrict', 'e-district'],
+        hi: `**आय, जाति एवं निवास प्रमाण पत्र (e-District / ServicePlus प्रक्रिया)**
+• **आवश्यक दस्तावेज़:**
+  1. आधार कार्ड एवं पासपोर्ट साइज रंगीन फोटो
+  2. स्व-प्रमाणित घोषणा पत्र (Self-Declaration Form)
+  3. राशन कार्ड की प्रति / बिजली बिल / मतदाता पहचान पत्र (निवास प्रमाण हेतु)
+  4. वेतन पर्ची या लेखपाल/ग्राम प्रधान रिपोर्ट (आय प्रमाण हेतु)
+  5. पिता/परिवार का पुराना जाति प्रमाण पत्र (जाति प्रमाण हेतु)
+• **आवेदन प्रक्रिया:** राज्य के **e-District पोर्टल** (जैसे edistrict.up.gov.in) या नजदीकी **जनसेवा केंद्र (CSC)** से ऑनलाइन आवेदन करें (समय सीमा: लगभग 7–15 कार्यदिवस)।`,
+        en: `**Income, Caste & Domicile Certificates (e-District / ServicePlus)**
+• **Required Documents:**
+  1. Aadhaar Card & recent passport-size photograph
+  2. Signed Self-Declaration Form (स्व-प्रमाणित घोषणा पत्र)
+  3. Ration Card / Electricity Bill / Voter ID (for Domicile proof)
+  4. Salary slip or local revenue/Lekhpal verification (for Income Certificate)
+  5. Father's or family member's Caste Certificate (for Caste Certificate)
+• **How to Apply:** Apply online via your State **e-District Portal** (e.g., edistrict.up.gov.in) or any **CSC Jan Seva Kendra** (typical processing: 7–15 working days).`
+      },
+      {
+        keywords: ['aadhaar', 'aadhar', 'आधार', 'pan', 'पैन', 'uidai', 'update', 'link'],
+        hi: `**आधार व पैन सेवाएँ (UIDAI नवीनतम अपडेट 2026–2027)**
+• **महत्वपूर्ण अपडेट:** myAadhaar पोर्टल पर पहचान व पते के दस्तावेज़ (POI/POA) निःशुल्क ऑनलाइन अपडेट करने की तिथि **14 जून 2027** तक बढ़ा दी गई है। साथ ही Aadhaar ऐप पर ईमेल आईडी अपडेट **31 दिसंबर 2026** तक निःशुल्क है।
+• **आवश्यक दस्तावेज़:**
+  1. पहचान प्रमाण (POI): पैन कार्ड, पासपोर्ट, वोटर आईडी या ड्राइविंग लाइसेंस
+  2. पता प्रमाण (POA): बिजली/पानी का बिल, बैंक पासबुक या राशन कार्ड
+  3. पैन-आधार लिंकिंग हेतु सक्रिय मोबाइल नंबर (incometax.gov.in पर स्टेटस जांचें)
+• **आधिकारिक पोर्टल व हेल्पलाइन:** myaadhaar.uidai.gov.in • हेल्पलाइन: **1947**`,
+        en: `**Aadhaar & PAN Services (Latest UIDAI Update)**
+• **Key Update:** Free online Document Update (POI/POA) on the myAadhaar portal is extended until **June 14, 2027**, and email updates via the Aadhaar app remain free through **December 31, 2026**.
+• **Required Documents:**
+  1. Proof of Identity (POI): PAN Card, Passport, Voter ID, or Driving License
+  2. Proof of Address (POA): Utility bill, Bank Passbook, or Ration Card
+  3. Active mobile number for OTP & PAN-Aadhaar link verification on incometax.gov.in
+• **Official Portal & Helpline:** myaadhaar.uidai.gov.in • Helpline: **1947**`
+      },
+      {
+        keywords: ['awas', 'आवास', 'pmay', 'house', 'housing', 'घर', 'मकान'],
+        hi: `**प्रधानमंत्री आवास योजना 2.0 (PMAY-U 2.0 व PMAY-Gramin)**
+• **लाभ:** पात्र बेघर या कच्चे मकान वाले परिवारों को पक्का घर बनाने या खरीदने हेतु वित्तीय सहायता व ब्याज सब्सिडी।
+• **आवश्यक दस्तावेज़:**
+  1. आवेदक व परिवार के सभी सदस्यों का आधार कार्ड
+  2. आय प्रमाण पत्र (EWS ₹3 लाख तक, LIG ₹6 लाख तक, MIG ₹9 लाख तक)
+  3. आधार-लिंक्ड बैंक खाता पासबुक
+  4. भूमि स्वामित्व के कागजात (BLC घटक हेतु) व शपथ पत्र कि देश में कहीं पक्का मकान नहीं है
+• **आधिकारिक पोर्टल:** pmaymis.gov.in / pmayg.nic.in`,
+        en: `**Pradhan Mantri Awas Yojana 2.0 (PMAY Urban & Gramin)**
+• **Benefit:** Direct financial assistance and interest subsidy for eligible families without a pucca house.
+• **Required Documents:**
+  1. Aadhaar Cards of applicant and all family members
+  2. Income Certificate (EWS up to ₹3L, LIG up to ₹6L, MIG up to ₹9L)
+  3. Aadhaar-seeded Bank Account Passbook
+  4. Land ownership proof (for Beneficiary-Led Construction) & affidavit of owning no pucca house
+• **Official Portals:** pmaymis.gov.in / pmayg.nic.in`
+      },
+      {
+        keywords: ['family id', 'फैमिली आईडी', '1076', 'ek parivar', 'एक परिवार', 'up', 'uttar pradesh'],
+        hi: `**यूपी फैमिली आईडी (एक परिवार एक पहचान) व मुख्यमंत्री हेल्पलाइन 1076**
+• **लाभ:** जिन परिवारों के पास राशन कार्ड नहीं है, वे **12-अंकों की यूपी फैमिली आईडी** बनाकर छात्रवृत्ति, पेंशन, रोजगार व सरकारी योजनाओं का सीधा लाभ पा सकते हैं (राशन कार्ड संख्या ही आपकी फैमिली आईडी है)।
+• **आवश्यक दस्तावेज़:**
+  1. परिवार के सभी सदस्यों के आधार कार्ड
+  2. सभी सदस्यों के आधार से लिंक मोबाइल नंबर (OTP सत्यापन हेतु)
+• **आधिकारिक पोर्टल व हेल्पलाइन:** familyid.up.gov.in • जनसुनवाई / शिकायत हेतु **1076** पर कॉल करें।`,
+        en: `**UP Family ID (Ek Parivar Ek Pehchan) & CM Helpline 1076**
+• **Benefit:** Generates a **12-digit Family ID** for households without a Ration Card to access scholarships, pensions, and welfare schemes (existing Ration Card numbers already serve as Family IDs).
+• **Required Documents:**
+  1. Aadhaar Cards of all family members
+  2. Aadhaar-linked mobile numbers for OTP verification
+• **Official Portal & Helpline:** familyid.up.gov.in • Call **1076** for grievance redressal & scheme assistance.`
+      },
+      {
+        keywords: ['ration', 'राशन', 'eshram', 'e-shram', 'ई-श्रम', 'onorc', 'uan', 'shramik'],
+        hi: `**राशन कार्ड (ONORC e-KYC) एवं ई-श्रम कार्ड (e-Shram UAN)**
+• **राशन कार्ड e-KYC:** वन नेशन वन राशन कार्ड (ONORC) के तहत सभी यूनिट सदस्यों का बायोमेट्रिक e-KYC नजदीकी कोटेदार (FPS) या Mera Ration 2.0 ऐप से अनिवार्य है।
+• **ई-श्रम कार्ड (असंगठित कामगार हेतु):** ₹2 लाख का दुर्घटना बीमा व सामाजिक सुरक्षा डेटाबेस।
+• **आवश्यक दस्तावेज़:**
+  1. परिवार के सभी सदस्यों के आधार कार्ड व पासपोर्ट फोटो
+  2. आय एवं निवास प्रमाण पत्र (नए राशन कार्ड हेतु)
+  3. आधार-लिंक्ड बैंक खाता पासबुक व मोबाइल नंबर
+• **आधिकारिक पोर्टल:** nfsa.gov.in / fcs.up.gov.in • eshram.gov.in (हेल्पलाइन: **14434**)`,
+        en: `**Ration Card (ONORC e-KYC) & e-Shram UAN Card**
+• **Ration Card e-KYC:** Mandatory biometric/app e-KYC for all family members via your Fair Price Shop (FPS) or Mera Ration 2.0 app under One Nation One Ration Card.
+• **e-Shram Card:** Free 12-digit UAN card for unorganized workers with ₹2 Lakh accidental insurance cover.
+• **Required Documents:**
+  1. Aadhaar Cards of all family members & passport photo
+  2. Income & Domicile Certificates (for new Ration Card)
+  3. Aadhaar-linked Bank Passbook & active mobile number
+• **Official Portals:** nfsa.gov.in • eshram.gov.in (Helpline: **14434**)`
+      },
+      {
+        keywords: ['pension', 'पेंशन', 'widow', 'विधवा', 'old age', 'वृद्धावस्था', 'divyang', 'दिव्यांग', 'jeevan pramaan', 'जीवन प्रमाण'],
+        hi: `**वृद्धावस्था, विधवा व दिव्यांग पेंशन एवं जीवन प्रमाण (Digital Life Certificate)**
+• **पात्रता:** वृद्धावस्था पेंशन हेतु आयु 60 वर्ष या अधिक; निराश्रित महिला (विधवा) पेंशन हेतु पति का मृत्यु प्रमाण पत्र; दिव्यांग पेंशन हेतु 40%+ दिव्यांगता प्रमाण पत्र।
+• **आवश्यक दस्तावेज़:**
+  1. आधार कार्ड एवं आयु प्रमाण पत्र
+  2. आय प्रमाण पत्र (ग्रामीण ₹46,080 / शहरी ₹56,460 वार्षिक सीमा — राज्य नियमानुसार)
+  3. आधार-सीडेड बैंक पासबुक व मोबाइल नंबर
+  4. पेंशनभोगियों के लिए वार्षिक **जीवन प्रमाण (Jeevan Pramaan Face App)** सत्यापन
+• **आधिकारिक पोर्टल:** sspy-up.gov.in / nsap.nic.in / jeevanpramaan.gov.in`,
+        en: `**Old Age, Widow & Divyang Pension + Jeevan Pramaan**
+• **Eligibility:** 60+ years for Old Age Pension; Death Certificate of husband for Widow Pension; 40%+ disability certificate for Divyang Pension.
+• **Required Documents:**
+  1. Aadhaar Card & Age Proof
+  2. Income Certificate (within state BPL/annual income threshold)
+  3. NPCI DBT-enabled Bank Passbook & mobile number
+  4. Annual Digital Life Certificate via **Jeevan Pramaan Face App**
+• **Official Portals:** sspy-up.gov.in / nsap.nic.in / jeevanpramaan.gov.in`
+      }
+    ];
+
+    function queryBuiltInCivicEngine(userText) {
+      const q = userText.toLowerCase();
+      const prefersHindi = detectHindiText(userText);
+
+      // 1. Check Operator-published custom local/state schemes first
+      for (const custom of state.customSchemes) {
+        const titleWords = custom.title.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+        if (titleWords.some((w) => q.includes(w))) {
+          return `**${custom.title}** ${custom.tag ? `(${custom.tag})` : ''}\n${custom.details}`;
+        }
+      }
+
+      // 2. Match against November 2026 Bilingual Civic Knowledge Base
+      for (const item of CIVIC_SCHEMES_DB) {
+        if (item.keywords.some((kw) => q.includes(kw))) {
+          return prefersHindi ? item.hi : item.en;
+        }
+      }
+
+      // 3. Helpful Bilingual Guidance for General Queries
+      if (prefersHindi) {
+        return `**सरकारी सेवा सहायक — त्वरित मार्गदर्शन**
+आप नीचे दी गई किसी भी योजना का नाम बोलकर या लिखकर संपूर्ण दस्तावेज़ सूची पूछ सकते हैं:
+• **पीएम-किसान सम्मान निधि (PM-Kisan)** — 24वीं/25वीं किस्त, Farmer ID व e-KYC
+• **आयुष्मान भारत व वय वंदना कार्ड (70+)** — ₹5 लाख निःशुल्क इलाज
+• **आय, जाति व निवास प्रमाण पत्र** — e-District ऑनलाइन प्रक्रिया
+• **आधार व पैन अपडेट** — निःशुल्क ऑनलाइन दस्तावेज़ अपडेट (जून 2027 तक)
+• **पीएम आवास योजना 2.0, यूपी फैमिली आईडी (1076), राशन कार्ड, ई-श्रम व पेंशन**
+• **राष्ट्रीय पोर्टल:** myscheme.gov.in • digilocker.gov.in • web.umang.gov.in`;
+      }
+
+      return `**Sarkari Seva Sahayak — Quick Guidance**
+You can ask about eligibility, required documents, and official portals for any of these services:
+• **PM-Kisan Yojana** — 24th/25th installment, Farmer ID & e-KYC
+• **Ayushman Bharat & 70+ Vay Vandana Card** — ₹5 Lakh cashless health cover
+• **Income, Caste & Domicile Certificates** — e-District / ServicePlus process
+• **Aadhaar & PAN Services** — Free online document update (till June 2027)
+• **PM Awas Yojana 2.0, UP Family ID (1076), Ration Card ONORC, e-Shram & Pensions**
+• **National Portals:** myscheme.gov.in • digilocker.gov.in • web.umang.gov.in`;
+    }
+
+    async function queryCloudGemini(userText, signal) {
+      const apiKey = (state.customApiKey || '').trim();
+      if (!apiKey || state.routingMode === 'offline' || state.cloudBlocked403) {
+        return null;
+      }
+
+      const systemPrompt =
+        'You are Sarkari Seva Sahayak (सरकारी सेवा सहायक), a helpful bilingual Indian citizen service assistant. Reply concisely with clear bulleted checklists covering Eligibility, Required Documents, Official .gov.in Portal, and Helpline. Reply in Hindi (Devanagari) if the user writes in Hindi, or clear Indian English if the user writes in English.';
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userText }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 650 }
+        })
+      });
+
+      if (!response.ok) {
+        if (response.status === 403 || response.status === 401) {
+          state.cloudBlocked403 = true;
+        }
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return reply ? reply.trim() : null;
+    }
+
+    // =========================================================================
+    // 9. UNIFIED NON-BLOCKING MESSAGE SUBMISSION PIPELINE
+    // =========================================================================
+    async function sendMessage(overrideText = null) {
+      // 1. Capture text BEFORE aborting speech recognition so nothing is lost
+      const rawText = overrideText !== null ? String(overrideText) : String(dom.chatInput.value || '');
+      const text = rawText.trim();
+
+      if (!text) {
+        dom.chatboxInputWrapper.classList.remove('chatbox-empty-pulse');
+        void dom.chatboxInputWrapper.offsetWidth;
+        dom.chatboxInputWrapper.classList.add('chatbox-empty-pulse');
+        dom.chatInput.focus();
+        return;
+      }
+
+      // 2. Cleanly stop any active dictation without recursive re-send
+      if (state.isUserListening) {
+        stopListening('none');
+      }
+
+      // 3. Clear chatbox immediately and reset height
+      dom.chatInput.value = '';
+      state.basePrefixText = '';
+      state.committedSegments = [];
+      state.liveInterimText = '';
+      syncChatInputUI();
+
+      // 4. Render user message & advance monotonic request ID
+      appendMessageBubble('user', text);
+      const reqId = ++state.currentRequestId;
+      updateStatusUI('thinking');
+      state.targetEnergy = 0.34;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+      let replyText = null;
+      try {
+        replyText = await queryCloudGemini(text, controller.signal);
+      } catch (err) {
+        logDiagnostic('ROUTER', `Silent fallback to Civic Engine (${err.message})`);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      // Ignore stale responses if user already submitted a newer question
+      if (reqId !== state.currentRequestId) return;
+
+      if (!replyText) {
+        replyText = queryBuiltInCivicEngine(text);
+      }
+
+      appendMessageBubble('assistant', replyText);
+
+      if (state.voiceOutputEnabled) {
+        speakText(replyText, false);
+      } else {
+        state.targetEnergy = 0.14;
+        updateStatusUI('ready');
+      }
+    }
+
+    // =========================================================================
+    // 10. 60FPS LOW-CPU TRICOLOR ACOUSTIC VISUALIZER (THEME-ADAPTIVE)
+    // =========================================================================
+    const orbCtx = dom.tricolorOrbCanvas ? dom.tricolorOrbCanvas.getContext('2d') : null;
+    let canvasCssWidth = 280;
+    let canvasCssHeight = 220;
+    let smoothEnergy = 0.14;
+    let lastDrawTimeMs = 0;
+
+    function resizeOrbCanvas() {
+      if (!dom.tricolorOrbCanvas || !dom.visualizerWrapper || !orbCtx) return;
+      const rect = dom.visualizerWrapper.getBoundingClientRect();
+      canvasCssWidth = Math.max(180, Math.floor(rect.width));
+      canvasCssHeight = Math.max(160, Math.floor(rect.height));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dom.tricolorOrbCanvas.width = Math.floor(canvasCssWidth * dpr);
+      dom.tricolorOrbCanvas.height = Math.floor(canvasCssHeight * dpr);
+      orbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lastDrawTimeMs = 0;
+    }
+
+    function renderOrbFrame(nowMs) {
+      requestAnimationFrame(renderOrbFrame);
+      if (!orbCtx || document.hidden) return;
+
+      const isActive = state.isUserListening || state.isAssistantSpeaking;
+      const minFrameInterval = isActive ? 16 : 62; // 60fps when active, ~16fps low-CPU when idle
+      if (nowMs - lastDrawTimeMs < minFrameInterval) return;
+      lastDrawTimeMs = nowMs;
+
+      // Decay active energy gently toward baseline
+      if (isActive) {
+        state.targetEnergy = Math.max(0.32, state.targetEnergy * 0.94);
+      } else {
+        state.targetEnergy = 0.14;
+      }
+      smoothEnergy += (state.targetEnergy - smoothEnergy) * 0.18;
+
+      const cx = canvasCssWidth / 2;
+      const cy = canvasCssHeight / 2;
+      const baseRadius = Math.min(canvasCssWidth, canvasCssHeight) * 0.31;
+      const t = nowMs * 0.0022;
+      const isDayMode = state.themeMode === 'day';
+
+      orbCtx.clearRect(0, 0, canvasCssWidth, canvasCssHeight);
+
+      // Theme-Adaptive Radial Core Glow & Inner Ashoka Chakra Ring
+      const coreGrad = orbCtx.createRadialGradient(cx, cy, baseRadius * 0.15, cx, cy, baseRadius * 1.65);
+      if (isDayMode) {
+        coreGrad.addColorStop(0, 'rgba(249, 115, 22, 0.16)');
+        coreGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.62)');
+        coreGrad.addColorStop(0.82, 'rgba(19, 136, 8, 0.14)');
+        coreGrad.addColorStop(1, 'rgba(238, 242, 246, 0)');
+      } else {
+        coreGrad.addColorStop(0, 'rgba(255, 153, 51, 0.22)');
+        coreGrad.addColorStop(0.5, 'rgba(248, 250, 252, 0.08)');
+        coreGrad.addColorStop(0.8, 'rgba(34, 197, 94, 0.16)');
+        coreGrad.addColorStop(1, 'rgba(8, 14, 26, 0)');
+      }
+      orbCtx.fillStyle = coreGrad;
+      orbCtx.beginPath();
+      orbCtx.arc(cx, cy, baseRadius * 1.65, 0, Math.PI * 2);
+      orbCtx.fill();
+
+      // Subtle Ashoka Blue Inner Ring (Royal Navy in Day Mode, Luminous Sky-Blue in Night Mode)
+      orbCtx.beginPath();
+      orbCtx.arc(cx, cy, baseRadius * (0.72 + smoothEnergy * 0.08), 0, Math.PI * 2);
+      orbCtx.strokeStyle = isDayMode ? 'rgba(29, 78, 216, 0.28)' : 'rgba(96, 165, 250, 0.30)';
+      orbCtx.lineWidth = 1.4;
+      orbCtx.stroke();
+
+      // Three Harmonic Tricolor Rings (Saffron, Crisp White, India Green)
+      const rings = isDayMode
+        ? [
+            { color: 'rgba(249, 115, 22, 0.92)', phase: 0, amp: 11 * smoothEnergy, width: 2.8, outline: null },
+            {
+              color: 'rgba(255, 255, 255, 0.96)',
+              phase: 2.1,
+              amp: 8.5 * smoothEnergy,
+              width: 3.1,
+              outline: 'rgba(100, 116, 139, 0.35)'
+            },
+            { color: 'rgba(19, 136, 8, 0.92)', phase: 4.2, amp: 10 * smoothEnergy, width: 2.8, outline: null }
+          ]
+        : [
+            { color: 'rgba(255, 153, 51, 0.88)', phase: 0, amp: 11 * smoothEnergy, width: 2.6, outline: null },
+            { color: 'rgba(255, 255, 255, 0.80)', phase: 2.1, amp: 8 * smoothEnergy, width: 2.0, outline: null },
+            { color: 'rgba(34, 197, 94, 0.88)', phase: 4.2, amp: 10 * smoothEnergy, width: 2.6, outline: null }
+          ];
+
+      const segments = 72;
+      for (const ring of rings) {
+        orbCtx.beginPath();
+        for (let i = 0; i <= segments; i++) {
+          const angle = (i / segments) * Math.PI * 2;
+          const wave =
+            Math.sin(angle * 3 + t * 1.6 + ring.phase) * ring.amp +
+            Math.cos(angle * 5 - t * 1.2 + ring.phase) * (ring.amp * 0.45);
+          const r = baseRadius + wave;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) orbCtx.moveTo(x, y);
+          else orbCtx.lineTo(x, y);
+        }
+        orbCtx.closePath();
+
+        if (ring.outline) {
+          orbCtx.strokeStyle = ring.outline;
+          orbCtx.lineWidth = ring.width + 1.8;
+          orbCtx.stroke();
+        }
+
+        orbCtx.strokeStyle = ring.color;
+        orbCtx.lineWidth = ring.width;
+        orbCtx.stroke();
+      }
+    }
+
+    // =========================================================================
+    // 11. PIN-PROTECTED OPERATOR / ADMIN CONSOLE
+    // =========================================================================
+    function openOperatorModal() {
+      dom.operatorModal.classList.remove('hidden');
+      dom.operatorModal.classList.add('flex');
+      dom.operatorPinError.classList.add('hidden');
+      dom.operatorPinInput.value = '';
+
+      if (state.operatorUnlocked) {
+        showUnlockedOperatorView();
+      } else {
+        dom.operatorPinView.classList.remove('hidden');
+        dom.operatorConsoleView.classList.add('hidden');
+        setTimeout(() => dom.operatorPinInput.focus(), 60);
+      }
+      refreshLucideIcons();
+    }
+
+    function closeOperatorModal() {
+      dom.operatorModal.classList.add('hidden');
+      dom.operatorModal.classList.remove('flex');
+    }
+
+    function showUnlockedOperatorView() {
+      state.operatorUnlocked = true;
+      dom.operatorPinView.classList.add('hidden');
+      dom.operatorConsoleView.classList.remove('hidden');
+      dom.routingModeSelect.value = state.routingMode;
+      if (dom.kioskThemePolicySelect) {
+        dom.kioskThemePolicySelect.value = state.kioskThemePolicy;
+      }
+      dom.operatorApiKeyInput.value = state.customApiKey;
+      renderOperatorCustomSchemesList();
+      renderDiagnosticsLog();
+      refreshLucideIcons();
+    }
+
+    function showOperatorFeedback(msg) {
+      dom.operatorFeedbackMsg.textContent = msg;
+      dom.operatorFeedbackMsg.classList.remove('hidden');
+      setTimeout(() => {
+        dom.operatorFeedbackMsg.classList.add('hidden');
+      }, 2600);
+    }
+
+    function renderCustomServiceCards() {
+      if (!dom.customServiceCardsGrid) return;
+      if (state.customSchemes.length === 0) {
+        dom.customServiceCardsGrid.classList.add('hidden');
+        dom.customServiceCardsGrid.classList.remove('grid');
+        dom.customServiceCardsGrid.innerHTML = '';
+        return;
+      }
+
+      dom.customServiceCardsGrid.classList.remove('hidden');
+      dom.customServiceCardsGrid.classList.add('grid');
+      dom.customServiceCardsGrid.innerHTML = '';
+
+      state.customSchemes.forEach((scheme) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'text-left p-2.5 rounded-2xl bg-civic-900/90 hover:bg-civic-850 border border-saffron-500/35 hover:border-saffron-500 transition-all cursor-pointer active:scale-[0.98]';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[10px] font-semibold text-saffron-300 bg-saffron-500/15 px-1.5 py-0.5 rounded-md truncate">
+              ${escapeHtml(scheme.tag || 'Local Scheme')}
+            </span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
+          <p class="text-xs font-semibold text-white truncate">${escapeHtml(scheme.title)}</p>
+        `;
+        btn.addEventListener('click', () => sendMessage(scheme.title));
+        dom.customServiceCardsGrid.appendChild(btn);
+      });
+
+      refreshLucideIcons();
+    }
+
+    function renderOperatorCustomSchemesList() {
+      if (!dom.operatorCustomSchemesList) return;
+      if (state.customSchemes.length === 0) {
+        dom.operatorCustomSchemesList.innerHTML =
+          '<p class="text-[11px] text-slate-500">No custom schemes published yet.</p>';
+        return;
+      }
+
+      dom.operatorCustomSchemesList.innerHTML = state.customSchemes
+        .map(
+          (s, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-civic-950 border border-slate-800 text-xs">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-200 truncate">${escapeHtml(s.title)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.tag || 'Custom Scheme')}</p>
+            </div>
+            <button
+              type="button"
+              data-remove-idx="${idx}"
+              class="remove-custom-scheme-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] cursor-pointer shrink-0"
+            >
+              Remove
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      dom.operatorCustomSchemesList.querySelectorAll('.remove-custom-scheme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.removeIdx, 10);
+          if (!Number.isNaN(idx)) {
+            state.customSchemes.splice(idx, 1);
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_SCHEMES, JSON.stringify(state.customSchemes));
+            renderCustomServiceCards();
+            renderOperatorCustomSchemesList();
+            logDiagnostic('ADMIN', 'Removed custom local scheme');
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function bindEventListeners() {
+      // Bilingual Day / Night Mode Toggle Pill
+      if (dom.themeToggleBtn) {
+        dom.themeToggleBtn.addEventListener('click', () => {
+          const nextMode = state.themeMode === 'day' ? 'night' : 'day';
+          applyThemeMode(nextMode, true);
+          logDiagnostic('THEME', `Citizen switched display to ${nextMode.toUpperCase()} mode`);
+        });
+      }
+
+      // Language preference selector
+      dom.languageSelect.value = state.languagePref;
+      dom.languageSelect.addEventListener('change', () => {
+        state.languagePref = dom.languageSelect.value;
+        localStorage.setItem(STORAGE_KEYS.LANG_PREF, state.languagePref);
+      });
+
+      // Voice On/Off toggle & speed selector
+      dom.speechRateSelect.value = String(state.speechRate);
+      updateVoiceToggleUI();
+
+      dom.voiceToggleBtn.addEventListener('click', () => {
+        state.voiceOutputEnabled = !state.voiceOutputEnabled;
+        localStorage.setItem(STORAGE_KEYS.VOICE_ENABLED, String(state.voiceOutputEnabled));
+        if (!state.voiceOutputEnabled) {
+          stopAllSpeechOutput();
+        }
+        updateVoiceToggleUI();
+      });
+
+      dom.speechRateSelect.addEventListener('change', () => {
+        state.speechRate = parseFloat(dom.speechRateSelect.value) || 1.0;
+        localStorage.setItem(STORAGE_KEYS.SPEECH_RATE, String(state.speechRate));
+      });
+
+      // Primary Mic & Inline Chatbox Mic Controls
+      dom.primaryMicBtn.addEventListener('click', () => {
+        if (state.isUserListening) {
+          stopListening('submit');
+        } else {
+          startListening();
+        }
+      });
+
+      dom.inlineMicBtn.addEventListener('click', () => {
+        if (state.isUserListening) {
+          stopListening('submit');
+        } else {
+          startListening();
+        }
+      });
+
+      dom.editDictatedTextBtn.addEventListener('click', () => {
+        if (state.isUserListening) {
+          stopListening('edit');
+        }
+      });
+
+      dom.stopSpeakingBtn.addEventListener('click', () => {
+        if (state.isUserListening) {
+          stopListening('submit');
+        } else {
+          stopAllSpeechOutput();
+        }
+      });
+
+      dom.dismissMicNoticeBtn.addEventListener('click', () => {
+        dom.micNoticeBanner.classList.add('hidden');
+        dom.micNoticeBanner.classList.remove('flex');
+      });
+
+      // Built-in 8 Quick Citizen Service Cards
+      dom.serviceCardsGrid.querySelectorAll('.service-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const query = chip.dataset.query;
+          if (query) sendMessage(query);
+        });
+      });
+
+      // Chatbox Manual Input & Unified Message Submission
+      dom.chatInput.addEventListener('input', () => {
+        syncChatInputUI();
+      });
+
+      dom.chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      dom.sendBtn.addEventListener('click', () => {
+        sendMessage();
+      });
+
+      dom.chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendMessage();
+      });
+
+      // Transcript Copy All & Clear Actions
+      dom.copyAllBtn.addEventListener('click', () => {
+        if (state.messages.length === 0) return;
+        const fullExport = state.messages
+          .map((m) => `${m.role === 'user' ? 'Citizen' : 'Sarkari Seva Sahayak'} (${m.time}):\n${cleanTextForSpeech(m.text)}`)
+          .join('\n\n----------------------------------------\n\n');
+        copyTextToClipboard(fullExport, () => {
+          dom.copyAllText.textContent = 'Copied!';
+          setTimeout(() => {
+            dom.copyAllText.textContent = 'Copy All';
+          }, 1600);
+        });
+      });
+
+      dom.clearTranscriptBtn.addEventListener('click', () => {
+        stopAllSpeechOutput();
+        state.messages = [];
+        state.chatHistory = [];
+        dom.turnCounter.textContent = '0 queries';
+        dom.transcriptContainer.innerHTML = '';
+        if (dom.transcriptEmptyState) {
+          dom.transcriptEmptyState.classList.remove('hidden');
+          dom.transcriptContainer.appendChild(dom.transcriptEmptyState);
+        }
+      });
+
+      // Discreet Operator Console Triggers (Footer link, Ctrl+Shift+A, 5-Click Emblem)
+      dom.openOperatorLink.addEventListener('click', openOperatorModal);
+
+      if (dom.brandEmblemBtn) {
+        dom.brandEmblemBtn.addEventListener('click', () => {
+          state.emblemClickCount += 1;
+          clearTimeout(state.emblemClickResetTimer);
+          if (state.emblemClickCount >= 5) {
+            state.emblemClickCount = 0;
+            openOperatorModal();
+            return;
+          }
+          state.emblemClickResetTimer = setTimeout(() => {
+            state.emblemClickCount = 0;
+          }, 2500);
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+          e.preventDefault();
+          openOperatorModal();
+        } else if (e.key === 'Escape' && !dom.operatorModal.classList.contains('hidden')) {
+          closeOperatorModal();
+        }
+      });
+
+      // Operator Modal Actions
+      dom.closeOperatorModalBtn.addEventListener('click', closeOperatorModal);
+      dom.operatorModal.addEventListener('click', (e) => {
+        if (e.target === dom.operatorModal) closeOperatorModal();
+      });
+
+      dom.operatorPinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (dom.operatorPinInput.value === state.operatorPin) {
+          dom.operatorPinError.classList.add('hidden');
+          logDiagnostic('ADMIN', 'Operator Console unlocked');
+          showUnlockedOperatorView();
+        } else {
+          dom.operatorPinError.classList.remove('hidden');
+          dom.operatorPinInput.value = '';
+          dom.operatorPinInput.focus();
+        }
+      });
+
+      dom.lockOperatorBtn.addEventListener('click', () => {
+        state.operatorUnlocked = false;
+        dom.operatorPinView.classList.remove('hidden');
+        dom.operatorConsoleView.classList.add('hidden');
+        dom.operatorPinInput.value = '';
+      });
+
+      dom.routingModeSelect.addEventListener('change', () => {
+        state.routingMode = dom.routingModeSelect.value;
+        state.cloudBlocked403 = false;
+        localStorage.setItem(STORAGE_KEYS.ROUTING_MODE, state.routingMode);
+        logDiagnostic('ADMIN', `Engine routing set to: ${state.routingMode}`);
+        showOperatorFeedback(`Routing updated to "${state.routingMode}".`);
+      });
+
+      if (dom.kioskThemePolicySelect) {
+        dom.kioskThemePolicySelect.addEventListener('change', () => {
+          const policy = dom.kioskThemePolicySelect.value;
+          state.kioskThemePolicy = policy;
+          localStorage.setItem(STORAGE_KEYS.KIOSK_THEME_POLICY, policy);
+          localStorage.removeItem(STORAGE_KEYS.THEME_MODE);
+
+          const applied = policy === 'auto' ? computeIstScheduleTheme() : policy;
+          applyThemeMode(applied, false);
+          logDiagnostic('ADMIN', `Kiosk display theme policy set to: ${policy}`);
+          showOperatorFeedback(`Kiosk display theme policy updated (${policy}).`);
+        });
+      }
+
+      dom.saveNewPinBtn.addEventListener('click', () => {
+        const nextPin = (dom.newOperatorPinInput.value || '').trim();
+        if (nextPin.length >= 4 && nextPin.length <= 8) {
+          state.operatorPin = nextPin;
+          localStorage.setItem(STORAGE_KEYS.PIN, nextPin);
+          dom.newOperatorPinInput.value = '';
+          logDiagnostic('ADMIN', 'Operator PIN updated');
+          showOperatorFeedback('Operator PIN updated successfully.');
+        } else {
+          showOperatorFeedback('PIN must be 4 to 8 digits.');
+        }
+      });
+
+      dom.saveApiKeyBtn.addEventListener('click', () => {
+        const key = (dom.operatorApiKeyInput.value || '').trim();
+        state.customApiKey = key;
+        state.cloudBlocked403 = false;
+        localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+        logDiagnostic('ADMIN', key ? 'Custom API key saved' : 'Custom API key cleared');
+        showOperatorFeedback(key ? 'API key saved locally.' : 'API key cleared.');
+      });
+
+      dom.clearApiKeyBtn.addEventListener('click', () => {
+        state.customApiKey = '';
+        state.cloudBlocked403 = false;
+        dom.operatorApiKeyInput.value = '';
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        logDiagnostic('ADMIN', 'Custom API key removed');
+        showOperatorFeedback('Custom API key removed.');
+      });
+
+      dom.customSchemeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = (dom.customSchemeTitle.value || '').trim();
+        const tag = (dom.customSchemeTag.value || '').trim();
+        const details = (dom.customSchemeDetails.value || '').trim();
+        if (!title || !details) return;
+
+        state.customSchemes.push({ title, tag, details });
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_SCHEMES, JSON.stringify(state.customSchemes));
+        dom.customSchemeTitle.value = '';
+        dom.customSchemeTag.value = '';
+        dom.customSchemeDetails.value = '';
+
+        renderCustomServiceCards();
+        renderOperatorCustomSchemesList();
+        logDiagnostic('ADMIN', `Published local scheme: ${title}`);
+        showOperatorFeedback(`Published "${title}" to citizen view.`);
+      });
+
+      dom.clearDiagnosticsBtn.addEventListener('click', () => {
+        state.diagnosticsLog = [];
+        renderDiagnosticsLog();
+      });
+
+      // Responsive Canvas & Cleanup
+      window.addEventListener('resize', resizeOrbCanvas);
+      window.addEventListener('beforeunload', () => {
+        stopAllSpeechOutput();
+        stopListening('none');
+      });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {};
+      }
+    }
+
+    let initialized = false;
+    function initApp() {
+      if (initialized) return;
+      initialized = true;
+
+      refreshLucideIcons();
+      applyThemeMode(state.themeMode, false);
+      bindEventListeners();
+      renderCustomServiceCards();
+      syncChatInputUI();
+      updateStatusUI('ready');
+      resizeOrbCanvas();
+      logDiagnostic('INIT', `Sarkari Seva Sahayak initialized (Theme: ${state.themeMode}, Nov 2026 Civic Engine Ready)`);
+      requestAnimationFrame(renderOrbFrame);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
